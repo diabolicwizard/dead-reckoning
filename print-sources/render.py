@@ -18,7 +18,9 @@ JOBS = [
     ("01-kampanya-dugum-haritasi.html", "01-kampanya-dugum-haritasi.png", 1750, 1334, 2),
     ("02-dedektif-dugumu-red-herring.html", "02-dedektif-dugumu-red-herring.png", 1750, 1190, 2),
     ("03a-vane-malikanesi-zemin-kat.html", "03a-vane-malikanesi-zemin-kat.png", 1750, 1290, 2),
+    ("03a-vane-malikanesi-zemin-kat-player.html", "03a-vane-malikanesi-zemin-kat-player.png", 1750, 1290, 2),
     ("03b-vane-malikanesi-ust-kat.html", "03b-vane-malikanesi-ust-kat.png", 1750, 1250, 2),
+    ("03b-vane-malikanesi-ust-kat-player.html", "03b-vane-malikanesi-ust-kat-player.png", 1750, 1250, 2),
     ("09-sayfa13-cenaze-davetiyesi.html", "09-sayfa13-cenaze-davetiyesi.png", 1344, 756, 2),
 ]
 
