@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Dead Reckoning — Handout 1B: Lord Vane's 7 Eleint Wall Map (300 DPI Print Source)</title>
+<style>
+  @font-face {
+    font-family: 'Zatanna';
+    src: url('./fonts/Zatanna Misdirection Italic.otf') format('opentype');
+    font-weight: 400;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'Zatanna';
+    src: url('./fonts/Zatanna Misdirection Bold Italic.otf') format('opentype');
+    font-weight: 700;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeItalic.otf') format('opentype');
+    font-weight: 400;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeBold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'MrEaves';
+    src: url('./fonts/Mr Eaves Small Caps.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1750px;
+    height: 1250px;
+    overflow: hidden;
+    background: #231911;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1750px;
+    height: 1250px;
+    overflow: hidden;
+  }
+
+  /* High-Res Official 2015 Mike Schley North Sword Coast Base (3500x2500 native, zero mile bar) */
+  .map-base {
+    position: absolute;
+    inset: 0;
+    width: 1750px;
+    height: 1250px;
+    object-fit: cover;
+    filter: sepia(0.14) contrast(1.03) brightness(0.97) saturate(0.94);
+  }
+
+  /* Subtle warm parchment aging overlay so map feels pulled from Lord Vane's candlelit wall */
+  .parchment-age {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 52% 48%, rgba(255, 245, 224, 0.04) 45%, rgba(62, 39, 18, 0.28) 92%, rgba(28, 16, 8, 0.50) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .paper-grain {
+    position: absolute;
+    inset: 0;
+    background: url('./assets/yellowed-parchment.jpg') center/cover no-repeat;
+    opacity: 0.14;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Antique double-line map plate border cleanly masking outer edge sliver */
+  .map-border {
+    position: absolute;
+    inset: 14px;
+    border: 2.5px solid #4a331c;
+    box-shadow:
+      0 0 0 14px #2a1d12,
+      inset 0 0 0 4px rgba(242, 229, 200, 0.35),
+      inset 0 0 0 6px rgba(58, 38, 20, 0.5);
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  /* SVG Ink Drawings, Circles, Scorch Crater & Map Pins */
+  svg.ink-layer {
+    position: absolute;
+    inset: 0;
+    width: 1750px;
+    height: 1250px;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* Pinned Parchment Notes Layer */
+  .notes-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .note-slip {
+    position: absolute;
+    background:
+      linear-gradient(155deg, #f6ebd1 0%, #eddcba 58%, #e2cba0 100%);
+    border: 1.5px solid #967a50;
+    border-radius: 3px;
+    box-shadow:
+      0 8px 20px rgba(24, 14, 6, 0.42),
+      0 2px 5px rgba(24, 14, 6, 0.28),
+      inset 0 0 26px rgba(138, 98, 48, 0.22);
+    padding: 24px 20px 18px;
+    overflow: visible;
+  }
+  .note-slip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('./assets/yellowed-parchment.jpg') center/cover no-repeat;
+    opacity: 0.32;
+    mix-blend-mode: multiply;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  /* Brass map pin at top-center of each note slip */
+  .brass-pin {
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #f8e4a8 0%, #c8963e 45%, #754e16 86%, #452c09 100%);
+    border: 1px solid #3c2408;
+    box-shadow: 2px 4px 7px rgba(18, 10, 4, 0.58);
+    z-index: 3;
+  }
+
+  .hand-content {
+    position: relative;
+    z-index: 2;
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    color: #321d10;
+  }
+
+  .note-heading {
+    font-size: 18.5px;
+    font-weight: 700;
+    color: #7d1719;
+    line-height: 1.2;
+    border-bottom: 1.4px solid rgba(125, 23, 25, 0.58);
+    padding-bottom: 3px;
+    margin-bottom: 8px;
+    display: inline-block;
+    text-shadow: 0 0 0.8px rgba(125, 23, 25, 0.22);
+  }
+
+  .note-body {
+    font-size: 16.2px;
+    line-height: 1.42;
+    color: #2f1a0e;
+    margin-bottom: 12px;
+    text-shadow: 0 0 0.6px rgba(47, 26, 14, 0.18);
+  }
+
+  .note-red {
+    font-size: 17.5px;
+    font-weight: 700;
+    color: #84161a;
+    line-height: 1.3;
+    text-shadow: 0 0 0.8px rgba(132, 22, 26, 0.22);
+  }
+
+  .shar-emph {
+    font-family: 'MrEaves', Georgia, serif;
+    font-style: normal;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #850f14;
+    border-bottom: 3.2px double #850f14;
+    padding: 0 3px;
+  }
+
+  .ink-smudge {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(105, 76, 46, 0.42);
+    font-size: 14.5px;
+    line-height: 1.34;
+    color: rgba(54, 34, 20, 0.78);
+    filter: blur(0.32px);
+    text-shadow: 0 0 2px rgba(48, 28, 14, 0.36);
+  }
+
+  /* Subtle direct-on-map handwritten ink callouts */
+  .map-scrawl {
+    position: absolute;
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    line-height: 1.15;
+    text-shadow:
+      0 0 5px rgba(246, 236, 212, 0.96),
+      0 0 10px rgba(246, 236, 212, 0.88),
+      0 1px 1px rgba(246, 236, 212, 0.92);
+  }
+
+  /* Four corner mounting tacks (pulled from Lord Vane's study wall) */
+  .corner-tack {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #ecd392 0%, #a5772d 55%, #4d320d 100%);
+    border: 1px solid #2b1a06;
+    box-shadow: 1px 2px 5px rgba(15, 8, 3, 0.6);
+    z-index: 9;
+  }
+  .t-tl { top: 24px; left: 24px; }
+  .t-tr { top: 24px; right: 24px; }
+  .t-bl { bottom: 24px; left: 24px; }
+  .t-br { bottom: 24px; right: 24px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <!-- 1. HIGH-RES CLEAN NORTH SWORD COAST MAP (NO MILE SCALE BAR!) -->
+  <img class="map-base" src="./assets/sword-coast-north-base.jpg" alt="North Sword Coast Map" />
+  <div class="paper-grain"></div>
+  <div class="parchment-age"></div>
+  <div class="map-border"></div>
+  <div class="corner-tack t-tl"></div>
+  <div class="corner-tack t-tr"></div>
+  <div class="corner-tack t-bl"></div>
+  <div class="corner-tack t-br"></div>
+
+  <!-- 2. HAND-INKED RED CIRCLES, SCORCH CRATER, CALLOUT ARROWS & TEACUP STAIN -->
+  <!-- Exact unified 1750x1250 coordinates:
+       Xinlenal (NNW of Conyberry, SE Neverwinter Wood) = (676, 524)
+       Triboar = (802, 580) -> exact distance R = 138 px (7 Eleint Outer Ring!)
+       Inner Ring (7 Eleint, inside Neverwinter Wood) -> R = 39 px
+       Yartar = (899, 588)
+       Luskan = (427, 317)
+  -->
+  <svg class="ink-layer" viewBox="0 0 1750 1250" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Subtle organic quill-ink wobble so compass circles look genuinely hand-drawn -->
+      <filter id="quillRough" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="11" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+
+      <!-- Realistic charred burn crater turbulence -->
+      <filter id="burnEdge" x="-40%" y="-40%" width="180%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="4" seed="27" result="bnoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="bnoise" scale="6.5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+
+      <!-- Warm smoke & soot halo around the smoldering Xinlenal scorch mark -->
+      <radialGradient id="smokeHalo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#140905" stop-opacity="0.92"/>
+        <stop offset="28%" stop-color="#2c1409" stop-opacity="0.72"/>
+        <stop offset="56%" stop-color="#6e3616" stop-opacity="0.34"/>
+        <stop offset="82%" stop-color="#8a4c21" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#8a4c21" stop-opacity="0"/>
+      </radialGradient>
+
+      <radialGradient id="emberGlow" cx="48%" cy="46%" r="50%">
+        <stop offset="0%" stop-color="#120704" stop-opacity="1"/>
+        <stop offset="58%" stop-color="#1e0b05" stop-opacity="0.98"/>
+        <stop offset="78%" stop-color="#9e330e" stop-opacity="0.95"/>
+        <stop offset="92%" stop-color="#d45c17" stop-opacity="0.75"/>
+        <stop offset="100%" stop-color="#3d1709" stop-opacity="0"/>
+      </radialGradient>
+
+      <marker id="inkArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 L 3 5 Z" fill="#5e1316"/>
+      </marker>
+    </defs>
+
+    <!-- Subtle cold teacup ring stain in open ocean (bottom-left below Whale Bones) -->
+    <g opacity="0.24" filter="url(#quillRough)" transform="translate(274, 1138)">
+      <circle cx="0" cy="0" r="62" fill="none" stroke="#6c3f18" stroke-width="5.5" opacity="0.55"/>
+      <circle cx="2" cy="-1" r="59" fill="none" stroke="#8b5524" stroke-width="2.4" opacity="0.8"/>
+      <path d="M -52 -32 A 61 61 0 0 1 42 -44" fill="none" stroke="#532d0e" stroke-width="4.2" opacity="0.65"/>
+    </g>
+
+    <!-- ============ 7 ELEINT RED-INK ANOMALY CIRCLES (CENTERED ON XINLENAL 676, 524) ============ -->
+    <g filter="url(#quillRough)">
+      <!-- Subtle red-ink interior wash inside Inner Ring -->
+      <circle cx="676" cy="524" r="39" fill="rgba(145, 22, 26, 0.14)"/>
+      <!-- Subtle pale ink wash inside 7 Eleint Outer Ring -->
+      <circle cx="676" cy="524" r="138" fill="rgba(145, 22, 26, 0.045)"/>
+
+      <!-- 7 Eleint Outer Ring (R = 138 px -> dead-on Triboar at 802, 580!) -->
+      <!-- Slight double-stroke ink bleed mimicking a hand-turned brass compass -->
+      <circle cx="676" cy="524" r="138" fill="none" stroke="rgba(138, 20, 24, 0.28)" stroke-width="7.5"/>
+      <circle cx="676" cy="524" r="138" fill="none" stroke="#871418" stroke-width="3.2"/>
+      <circle cx="676.6" cy="524.5" r="137.4" fill="none" stroke="rgba(110, 14, 18, 0.55)" stroke-width="1.3" stroke-dasharray="140 24 220 18"/>
+
+      <!-- 7 Eleint Inner Ring (R = 39 px -> contained inside Neverwinter Wood) -->
+      <circle cx="676" cy="524" r="39" fill="none" stroke="rgba(138, 20, 24, 0.30)" stroke-width="5.5"/>
+      <circle cx="676" cy="524" r="39" fill="none" stroke="#871418" stroke-width="2.6"/>
+
+      <!-- Small crimson tick mark & dashed gap line from Triboar (802, 580) to Yartar (899, 588) -->
+      <line x1="808" y1="581" x2="892" y2="588" stroke="#871418" stroke-width="2.2" stroke-dasharray="7 5"/>
+      <line x1="899" y1="579" x2="899" y2="597" stroke="#871418" stroke-width="2.2"/>
+      <!-- Small hand-inked circle marking Triboar's contact point -->
+      <circle cx="802" cy="580" r="8" fill="none" stroke="#871418" stroke-width="1.8"/>
+
+      <!-- Hand-inked circle around Luskan (427, 317) + curved leader to Pinned Note #1 -->
+      <ellipse cx="427" cy="317" rx="22" ry="19" transform="rotate(-14 427 317)"
+               fill="rgba(135, 20, 24, 0.08)" stroke="#7a1518" stroke-width="2.5"/>
+      <path d="M 412 302 C 392 282, 366 286, 336 292"
+            fill="none" stroke="#472312" stroke-width="2.1"/>
+
+      <!-- Curved pointer arrow from "Xinlenal?" scrawl (open hills SE of Longsaddle) to burn crater -->
+      <path d="M 728 494 C 712 498, 702 505, 692 514"
+            fill="none" stroke="#5e1316" stroke-width="1.9" marker-end="url(#inkArrow)"/>
+    </g>
+
+    <!-- ============ THUMBNAIL-SIZED SMOLDERING SCORCH MARK AT XINLENAL (676, 524) ============ -->
+    <g transform="translate(676, 524)">
+      <!-- Wide soot & heat-browning halo -->
+      <circle cx="0" cy="0" r="34" fill="url(#smokeHalo)"/>
+      <!-- Charred ember rim -->
+      <ellipse cx="0" cy="0" rx="14.5" ry="12.5" transform="rotate(-18)" fill="url(#emberGlow)" filter="url(#burnEdge)"/>
+      <!-- Deep charred burn center (thumbnail-sized scorch) -->
+      <ellipse cx="0.5" cy="0.5" rx="9.5" ry="8" transform="rotate(-15)" fill="#140804" stroke="#b53b10" stroke-width="1.3" filter="url(#burnEdge)"/>
+      <!-- Subtle glowing ember hairline flecks -->
+      <circle cx="-4" cy="-5" r="1.2" fill="#f07c26" opacity="0.85"/>
+      <circle cx="6" cy="4" r="1.0" fill="#e65f19" opacity="0.8"/>
+    </g>
+  </svg>
+
+  <!-- 3. PINNED PARCHMENT NOTES & DIRECT-ON-MAP HANDWRITTEN ANNOTATIONS -->
+  <div class="notes-layer">
+
+    <!-- PINNED NOTE #1: LUSKAN — NORTHEYE MINING? (Cleanly clear of Aurilsbarg & Luskan!) -->
+    <div class="note-slip" style="left: 26px; top: 228px; width: 306px; transform: rotate(-1.4deg);">
+      <div class="brass-pin"></div>
+      <div class="hand-content">
+        <div class="note-heading">Luskan — Northeye Mining?</div>
+        <div class="note-body" style="margin-bottom: 6px;">
+          Lead &amp; cold iron shipments flowing into Neverwinter Wood have tripled over the past six months!
+        </div>
+        <div class="note-red">A Thayan front?!</div>
+      </div>
+    </div>
+
+    <!-- PINNED NOTE #2: LORD VANE'S 7 ELEINT & 9 ELEINT PERIMETER NOTES (Cleanly clear of Neverwinter!) -->
+    <div class="note-slip" style="left: 26px; top: 452px; width: 312px; transform: rotate(0.6deg); padding-bottom: 16px;">
+      <div class="brass-pin"></div>
+      <div class="hand-content">
+        <div class="note-heading">7 Eleint — Perimeter Notes:</div>
+        <div class="note-body">
+          The inner distortion remains within Neverwinter Wood for now. Yet the outer ring where death magic falters has reached <strong>Triboar</strong> as of today. Yartar still stands clear—though at this pace, it will reach our walls before month's end.
+        </div>
+
+        <div class="note-heading">9 Eleint — Xinlenal Excavation:</div>
+        <div class="note-body" style="margin-bottom: 4px;">
+          A dead Mythallar cannot awaken through the normal Weave! Only one path remains: the Shadow Weave. Behind the Red Wizards stands <span class="shar-emph">SHAR</span>!
+        </div>
+
+        <div class="ink-smudge">
+          That blind bookseller sold me watered-down ink again—the letters bleed across the parchment!
+        </div>
+      </div>
+    </div>
+
+    <!-- DIRECT-ON-MAP HANDWRITTEN CALLOUTS (PLACED IN OPEN TERRAIN, ZERO MILE NUMBERS!) -->
+    <!-- Xinlenal label in open hills clearly BELOW Longsaddle (y=442) and ABOVE Triboar (y=580) -->
+    <div class="map-scrawl" style="left: 730px; top: 472px; color: #5c1215; font-size: 16px; font-weight: 700;">
+      Xinlenal?<br/>
+      <span style="font-size: 13.5px; font-weight: 400; color: #3d1d10;">(Thayan dig)</span>
+    </div>
+
+    <!-- 7 Eleint Outer Ring arc label cleanly along open northern plains above outer circle -->
+    <div class="map-scrawl" style="left: 626px; top: 362px; color: #7e1418; font-size: 15px; font-weight: 700; transform: rotate(-4deg);">
+      7 Eleint — Outer Ring
+    </div>
+
+    <!-- Yartar gap note cleanly in open tan hills south of the Triboar-Yartar road -->
+    <div class="map-scrawl" style="left: 834px; top: 602px; color: #6e1418; font-size: 14px; font-weight: 700;">
+      Yartar still clear...
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

@@ -21,6 +21,9 @@ JOBS = [
     ("03a-vane-malikanesi-zemin-kat-player.html", "03a-vane-malikanesi-zemin-kat-player.png", 1750, 1290, 2),
     ("03b-vane-malikanesi-ust-kat.html", "03b-vane-malikanesi-ust-kat.png", 1750, 1250, 2),
     ("03b-vane-malikanesi-ust-kat-player.html", "03b-vane-malikanesi-ust-kat-player.png", 1750, 1250, 2),
+    ("04c-fr-harita-anomali-geri-sayim-dm.html", "04c-fr-harita-anomali-geri-sayim-dm.png", 1750, 1250, 1.76),
+    ("04d-lord-vane-duvar-haritasi-prop.html", "04d-lord-vane-duvar-haritasi-prop.png", 1750, 1250, 1.76),
+    ("04e-fr-harita-kitasal-cokus-dm.html", "04e-fr-harita-kitasal-cokus-dm.png", 1750, 1250, 1.76),
     ("09-sayfa13-cenaze-davetiyesi.html", "09-sayfa13-cenaze-davetiyesi.png", 1344, 756, 2),
 ]
 
