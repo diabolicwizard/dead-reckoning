@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Dead Reckoning — Vane Manor: Upper Floor &amp; Grand Library (Player Handout — 300 DPI)</title>
+<style>
+  @font-face {
+    font-family: 'MrEaves';
+    src: url('./fonts/Mr Eaves Small Caps.otf') format('opentype');
+    font-weight: 400 900;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeRegular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeBold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeItalic.otf') format('opentype');
+    font-weight: 400;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Bold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Italic.otf') format('opentype');
+    font-weight: 400;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Bold Italic.otf') format('opentype');
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1750px;
+    height: 1250px;
+    overflow: hidden;
+    background: #e6dcc8;
+    font-family: 'ScalySans', Georgia, serif;
+    color: #241911;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1750px;
+    height: 1250px;
+    background:
+      radial-gradient(ellipse at 50% 48%, rgba(251, 246, 236, 0.72) 0%, rgba(235, 224, 202, 0.56) 64%, rgba(194, 176, 144, 0.85) 100%),
+      #e6dcc8;
+  }
+
+  .parchment-tex {
+    position: absolute;
+    inset: 0;
+    background: url('./assets/yellowed-parchment.jpg') center/cover no-repeat;
+    opacity: 0.27;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .outer-frame { position: absolute; inset: 22px; border: 2.5px solid #7d6749; pointer-events: none; }
+  .inner-frame { position: absolute; inset: 30px; border: 1px solid rgba(139, 115, 82, 0.55); pointer-events: none; }
+  .corner-sq {
+    position: absolute; width: 22px; height: 22px;
+    border: 2.5px solid #7d6749; background: rgba(236, 226, 206, 0.92); pointer-events: none;
+  }
+  .corner-sq::after { content: ''; position: absolute; inset: 4px; border: 1px solid #a28b67; }
+  .c-tl { top: 22px; left: 22px; }
+  .c-tr { top: 22px; right: 22px; }
+  .c-bl { bottom: 22px; left: 22px; }
+  .c-br { bottom: 22px; right: 22px; }
+
+  /* Header */
+  .header {
+    position: absolute; top: 38px; left: 0; right: 0; text-align: center; z-index: 6;
+  }
+  .header h1 {
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 50px; font-weight: 700; letter-spacing: 0.11em;
+    color: #24140b; line-height: 1.0;
+    text-shadow: 0 1px 0 rgba(255, 250, 240, 0.75);
+  }
+  .title-rule {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin: 6px auto 5px; width: 740px;
+  }
+  .title-rule .line { flex: 1; height: 1.5px; background: linear-gradient(90deg, transparent, #9d8259 30%, #4d351d 100%); }
+  .title-rule .line.r { background: linear-gradient(90deg, #4d351d 0%, #9d8259 70%, transparent); }
+  .title-rule .diamond { width: 9px; height: 9px; background: #4d351d; transform: rotate(45deg); border: 1px solid #c9ad6a; }
+  .subtitle {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic; font-size: 18.5px; color: #544232;
+  }
+
+  svg.plan { position: absolute; inset: 0; width: 1750px; height: 1250px; z-index: 3; }
+  .overlay-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+
+  .cliff-banner {
+    position: absolute;
+    background: rgba(247, 241, 229, 0.92);
+    border: 1.3px solid #8a7355;
+    border-radius: 4px;
+    padding: 3px 14px;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.11em;
+    color: #4d3b29; text-transform: uppercase;
+  }
+  .cliff-west {
+    left: -76px; top: 575px;
+    transform: rotate(-90deg);
+    white-space: nowrap;
+  }
+
+  .room-label {
+    position: absolute;
+    text-align: center;
+    line-height: 1.22;
+  }
+  .rm-code {
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 15px; font-weight: 700; letter-spacing: 0.04em;
+    color: #24140b;
+  }
+  .rm-code.cold { color: #364552; }
+  .rm-sub {
+    font-family: 'ScalySans', sans-serif;
+    font-size: 11px; color: #4a3a2a; margin-top: 1px;
+  }
+  .rm-sub.ital { font-style: italic; color: #5a4836; }
+  .rm-sub.bold { font-weight: 700; color: #2b1a0e; }
+
+  .write-line {
+    border-bottom: 1px dotted #947c5d;
+    height: 18px;
+    margin: 4px auto 0;
+    width: 82%;
+  }
+
+  /* Library Header Banner (neutral dark oak instead of spoiler crimson) */
+  .lib-hdr {
+    position: absolute;
+    left: 204px; top: 212px; width: 372px;
+    background: linear-gradient(90deg, #3c2411 0%, #58371c 50%, #3c2411 100%);
+    color: #fffaf0;
+    border-radius: 5px;
+    padding: 4px 10px;
+    text-align: center;
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 15px; font-weight: 700; letter-spacing: 0.07em;
+    box-shadow: 0 2px 6px rgba(36, 22, 10, 0.2);
+    white-space: nowrap;
+  }
+  .lib-note {
+    position: absolute;
+    background: rgba(252, 247, 238, 0.94);
+    border: 1.3px solid #96775a;
+    border-radius: 5px;
+    padding: 5px 10px;
+    text-align: center;
+    font-size: 11.2px; line-height: 1.28; color: #362417;
+  }
+
+  .wing-badge {
+    position: absolute;
+    background: linear-gradient(90deg, #3f2612 0%, #59381c 100%);
+    color: #fffaf0;
+    border-radius: 4px;
+    padding: 3px 12px;
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.08em;
+  }
+
+  .door-callout {
+    position: absolute;
+    left: 204px; top: 616px; width: 372px;
+    background: rgba(251, 246, 236, 0.96);
+    border: 1.5px solid #6e5336;
+    border-radius: 5px;
+    padding: 5px 10px;
+    text-align: center;
+    font-size: 11.5px; line-height: 1.28; color: #362417;
+  }
+
+  /* Player Investigation & Lodging Notes Card in Open SE Elbow */
+  .notes-card {
+    position: absolute;
+    left: 944px; top: 626px; width: 748px; height: 484px;
+    background: linear-gradient(180deg, #faf5e9 0%, #f3ebd7 100%);
+    border: 2.2px solid #6b5234;
+    border-radius: 8px;
+    box-shadow: 0 5px 14px rgba(36, 22, 10, 0.14);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .notes-hdr {
+    background: linear-gradient(90deg, #3c2411 0%, #58371c 100%);
+    color: #fffaf0;
+    padding: 7px 18px;
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 15.5px; font-weight: 700; letter-spacing: 0.07em;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .notes-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.05fr 1px 1fr;
+    padding: 14px 18px 16px;
+    gap: 16px;
+  }
+  .notes-divider { background: rgba(125, 103, 73, 0.4); }
+  .notes-col h3 {
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 16px; color: #3d2411; letter-spacing: 0.055em;
+    border-bottom: 1.3px solid #c9ad6a; padding-bottom: 3px; margin-bottom: 10px;
+  }
+  .roster-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+    row-gap: 11px;
+    margin-top: 6px;
+  }
+  .roster-row {
+    display: flex; align-items: baseline; gap: 6px;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 12px; font-weight: 700; color: #3b2817;
+  }
+  .roster-row span.code { min-width: 30px; }
+  .roster-row span.blank {
+    flex: 1;
+    border-bottom: 1px dotted #8e7758;
+    height: 14px;
+  }
+  .clue-lines {
+    display: flex; flex-direction: column; gap: 10px; margin-top: 4px;
+  }
+  .clue-line {
+    border-bottom: 1px dotted #8e7758;
+    height: 22px;
+  }
+
+  /* Bottom Legend Bar (identical height & language to Sheet 1) */
+  .legend {
+    position: absolute;
+    left: 48px; right: 48px; bottom: 40px; height: 64px;
+    background: rgba(250, 245, 234, 0.92);
+    border: 1.6px solid #856d4e;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    z-index: 6;
+  }
+  .leg-group { display: flex; align-items: center; gap: 20px; }
+  .leg-item { display: flex; align-items: center; gap: 7px; font-size: 12.2px; color: #36271a; }
+  .leg-note {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic; font-size: 12.4px; color: #524030;
+    max-width: 320px; text-align: center; line-height: 1.26;
+  }
+  .scale-wrap { text-align: right; }
+  .scale-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #4a3826; margin-bottom: 3px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="parchment-tex"></div>
+  <div class="outer-frame"></div>
+  <div class="inner-frame"></div>
+  <div class="corner-sq c-tl"></div>
+  <div class="corner-sq c-tr"></div>
+  <div class="corner-sq c-bl"></div>
+  <div class="corner-sq c-br"></div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>VANE MANOR — UPPER FLOOR &amp; GRAND LIBRARY</h1>
+    <div class="title-rule">
+      <div class="line"></div><div class="diamond"></div><div class="line r"></div>
+    </div>
+    <div class="subtitle">Double-Height Vaulted Library (U2), Open Gallery (U1), Family Wing (U3) &amp; 12-Chamber Guest Wing (U4) • Player Handout — Sheet 2 of 2</div>
+  </div>
+
+  <!-- ARCHITECTURAL SVG DRAWING (1 ft = 8.4 px, Manor Origin ox=170, oy=186) -->
+  <svg class="plan" viewBox="0 0 1750 1250" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="wallHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="#3a2a1c"/>
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#57422f" stroke-width="2.2"/>
+      </pattern>
+      <pattern id="flagstone" width="24" height="24" patternUnits="userSpaceOnUse">
+        <rect width="24" height="24" fill="#efe6d3"/>
+        <path d="M0 12 H24 M12 0 V12 M0 24 H24 M24 12 V24" stroke="#d8ccb3" stroke-width="0.7" fill="none"/>
+      </pattern>
+      <pattern id="woodFloor" width="16" height="10" patternUnits="userSpaceOnUse">
+        <rect width="16" height="10" fill="#f3ead7"/>
+        <line x1="0" y1="5" x2="16" y2="5" stroke="#dfd2b8" stroke-width="0.65"/>
+        <line x1="0" y1="10" x2="16" y2="10" stroke="#dfd2b8" stroke-width="0.65"/>
+      </pattern>
+      <pattern id="coldSlate" width="22" height="22" patternUnits="userSpaceOnUse">
+        <rect width="22" height="22" fill="#dde1e3"/>
+        <path d="M0 11 H22 M11 0 V11 M0 22 H22" stroke="#c3cad0" stroke-width="0.75" fill="none"/>
+      </pattern>
+      <pattern id="atriumVoid" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="14" height="14" fill="#e5dbc6"/>
+        <line x1="0" y1="0" x2="0" y2="14" stroke="#c8ba9f" stroke-width="1.4"/>
+      </pattern>
+    </defs>
+
+    <!-- ============ 1. SURBRIN VALLEY CLIFF CONTOURS (NORTH & WEST) ============ -->
+    <g opacity="0.72">
+      <path d="M 48 1000 L 48 140 Q 48 130 165 130 L 1560 130 L 1560 182 L 164 182 L 164 1000 Z"
+            fill="rgba(130, 142, 148, 0.13)"/>
+      <path d="M 110 990 L 110 198 Q 110 152 170 152 L 1550 152"
+            fill="none" stroke="#6f5d47" stroke-width="2.2"/>
+      <path d="M 86 990 L 86 190 Q 86 135 162 135 L 1550 135"
+            fill="none" stroke="#8f7e67" stroke-width="1.2" stroke-dasharray="10 6"/>
+      <g stroke="#7b6851" stroke-width="1.3">
+        <line x1="110" y1="220" x2="90" y2="225"/><line x1="110" y1="265" x2="88" y2="270"/>
+        <line x1="110" y1="310" x2="90" y2="316"/><line x1="110" y1="355" x2="88" y2="360"/>
+        <line x1="110" y1="400" x2="90" y2="405"/><line x1="110" y1="445" x2="88" y2="450"/>
+        <line x1="110" y1="490" x2="90" y2="495"/><line x1="110" y1="535" x2="88" y2="540"/>
+        <line x1="110" y1="580" x2="90" y2="585"/><line x1="110" y1="625" x2="88" y2="630"/>
+        <line x1="110" y1="670" x2="90" y2="675"/><line x1="110" y1="715" x2="88" y2="720"/>
+        <line x1="110" y1="760" x2="90" y2="765"/><line x1="110" y1="805" x2="88" y2="810"/>
+        <line x1="110" y1="850" x2="90" y2="855"/><line x1="110" y1="895" x2="88" y2="900"/>
+        <line x1="110" y1="940" x2="90" y2="945"/>
+        <line x1="200" y1="152" x2="195" y2="135"/><line x1="270" y1="152" x2="265" y2="135"/>
+        <line x1="340" y1="152" x2="335" y2="135"/><line x1="410" y1="152" x2="405" y2="135"/>
+        <line x1="480" y1="152" x2="475" y2="135"/><line x1="550" y1="152" x2="545" y2="135"/>
+        <line x1="620" y1="152" x2="615" y2="135"/><line x1="690" y1="152" x2="685" y2="135"/>
+        <line x1="760" y1="152" x2="755" y2="135"/><line x1="830" y1="152" x2="825" y2="135"/>
+        <line x1="900" y1="152" x2="895" y2="135"/><line x1="970" y1="152" x2="965" y2="135"/>
+        <line x1="1040" y1="152" x2="1035" y2="135"/><line x1="1110" y1="152" x2="1105" y2="135"/>
+        <line x1="1180" y1="152" x2="1175" y2="135"/><line x1="1250" y1="152" x2="1245" y2="135"/>
+        <line x1="1320" y1="152" x2="1315" y2="135"/><line x1="1390" y1="152" x2="1385" y2="135"/>
+        <line x1="1460" y1="152" x2="1455" y2="135"/><line x1="1530" y1="152" x2="1525" y2="135"/>
+      </g>
+    </g>
+
+    <!-- ============ 2. L-SHAPED UPPER FLOOR SURFACES (ALL NEUTRAL) ============ -->
+    <path d="M 176 192 L 1537 192 L 1537 595 L 915 595 L 915 797 L 613 797 L 613 982 L 176 982 Z"
+          fill="rgba(36, 22, 10, 0.16)"/>
+    <rect x="170" y="186" width="437" height="403" fill="url(#flagstone)"/>
+    <rect x="170" y="589" width="437" height="84" fill="url(#flagstone)"/>
+    <rect x="607" y="421" width="302" height="370" fill="url(#flagstone)"/>
+    <rect x="634" y="534" width="248" height="232" fill="url(#atriumVoid)" stroke="#5c4228" stroke-width="2.5"/>
+    <rect x="170" y="673" width="437" height="303" fill="url(#woodFloor)"/>
+    <rect x="170" y="824" width="186" height="152" fill="url(#coldSlate)"/>
+    <rect x="356" y="673" width="64" height="303" fill="url(#flagstone)"/>
+
+    <!-- U4 Guest Wing Corridor & Neutral Wood Floor Guest Chambers -->
+    <rect x="607" y="346" width="924" height="75" fill="url(#flagstone)"/>
+    <rect x="607" y="186" width="807" height="160" fill="url(#woodFloor)"/>
+    <rect x="1414" y="186" width="117" height="160" fill="url(#flagstone)"/>
+    <rect x="909" y="421" width="622" height="168" fill="url(#woodFloor)"/>
+
+    <!-- ============ 3. U2 ARCHITECTURALLY OPEN LIBRARY (NO SPOILERS!) ============ -->
+    <g>
+      <!-- Floor-to-ceiling heavy walnut bookcase bays around perimeter (N, W, E, S) -->
+      <g fill="#6b4827" stroke="#36210f" stroke-width="1.6">
+        <!-- North bookcases -->
+        <rect x="176" y="192" width="46" height="18"/><rect x="336" y="192" width="66" height="18"/><rect x="514" y="192" width="70" height="18"/>
+        <!-- West bookcases -->
+        <rect x="176" y="218" width="18" height="58"/><rect x="176" y="388" width="18" height="44"/><rect x="176" y="514" width="18" height="68"/>
+        <!-- East walnut bookcases / paneling (no red wall map spoiler!) -->
+        <rect x="583" y="220" width="18" height="106"/><rect x="583" y="346" width="18" height="106"/><rect x="583" y="472" width="18" height="92"/>
+        <!-- South bookcases -->
+        <rect x="200" y="565" width="116" height="18"/><rect x="454" y="565" width="134" height="18"/>
+      </g>
+
+      <!-- DOUBLE-HEIGHT MEZZANINE BALCONY (+14 ft dashed catwalk) -->
+      <path d="M 226 242 L 566 242 M 226 242 L 226 544 L 316 544 M 454 544 L 566 544 L 566 242"
+            fill="none" stroke="#85653d" stroke-width="2.2" stroke-dasharray="7 5"/>
+      <!-- Mezzanine octagonal stone pillars -->
+      <g fill="#b8a586" stroke="#473420" stroke-width="1.6">
+        <rect x="220" y="236" width="12" height="12"/><rect x="220" y="538" width="12" height="12"/>
+        <rect x="560" y="236" width="12" height="12"/><rect x="560" y="538" width="12" height="12"/>
+      </g>
+      <!-- Spiral Iron Mezzanine Stair (SW library corner) -->
+      <g transform="translate(206, 540)">
+        <circle cx="0" cy="0" r="19" fill="#dfd4be" stroke="#473420" stroke-width="1.8"/>
+        <circle cx="0" cy="0" r="4" fill="#473420"/>
+        <g stroke="#5c4630" stroke-width="1.1">
+          <line x1="0" y1="-19" x2="0" y2="-4"/><line x1="16" y1="-10" x2="3" y2="-2"/>
+          <line x1="16" y1="10" x2="3" y2="2"/><line x1="0" y1="19" x2="0" y2="4"/>
+          <line x1="-16" y1="10" x2="-3" y2="2"/><line x1="-16" y1="-10" x2="-3" y2="-2"/>
+        </g>
+      </g>
+
+      <!-- Worn Persian Rug (NO Hidden Chest!) -->
+      <rect x="266" y="302" width="246" height="142" rx="4" fill="rgba(128, 34, 34, 0.14)" stroke="#8b3b36" stroke-width="1.6"/>
+      <rect x="274" y="310" width="230" height="126" rx="2" fill="none" stroke="rgba(180, 145, 85, 0.7)" stroke-width="1.2"/>
+
+      <!-- Heavy Walnut Study Desk & Burgundy Armchair (NO handout / secret drawer labels!) -->
+      <rect x="292" y="356" width="194" height="54" rx="3" fill="#704a29" stroke="#301e0f" stroke-width="2"/>
+      <rect x="369" y="338" width="40" height="18" rx="5" fill="#7a1b20" stroke="#360b0e" stroke-width="1.5"/>
+      <text x="389" y="388" text-anchor="middle" font-family="ScalySans" font-size="12.5" font-weight="700" fill="#fbf3e2">Walnut Study Desk</text>
+
+      <!-- Candle clusters -->
+      <g fill="#f0c251" stroke="#8f6315" stroke-width="1">
+        <circle cx="272" cy="368" r="4.5"/><circle cx="276" cy="380" r="3.5"/>
+        <circle cx="504" cy="368" r="4.5"/><circle cx="500" cy="380" r="3.5"/>
+        <circle cx="256" cy="264" r="4"/><circle cx="520" cy="482" r="4"/>
+      </g>
+    </g>
+
+    <!-- ============ 4. U1 GRAND STAIRS & SERVANT STAIRS (NEUTRAL) ============ -->
+    <g>
+      <rect x="642" y="446" width="232" height="74" fill="#c9ae82" stroke="#4d351d" stroke-width="2"/>
+      <g stroke="#6b4e30" stroke-width="1.3">
+        <line x1="666" y1="446" x2="666" y2="520"/><line x1="690" y1="446" x2="690" y2="520"/>
+        <line x1="714" y1="446" x2="714" y2="520"/><line x1="738" y1="446" x2="738" y2="520"/>
+        <line x1="762" y1="446" x2="762" y2="520"/><line x1="786" y1="446" x2="786" y2="520"/>
+        <line x1="810" y1="446" x2="810" y2="520"/><line x1="834" y1="446" x2="834" y2="520"/>
+        <line x1="854" y1="446" x2="854" y2="520"/>
+      </g>
+      <rect x="684" y="468" width="148" height="30" rx="4" fill="#fbf6eb" stroke="#6e5336" stroke-width="1.3"/>
+      <text x="758" y="488" text-anchor="middle" font-family="ScalySans" font-size="13" font-weight="700" fill="#2c1a0d">Grand Stairs ↓ G1</text>
+    </g>
+
+    <g>
+      <rect x="1420" y="194" width="104" height="142" fill="#c9ae82" stroke="#4d351d" stroke-width="2"/>
+      <g stroke="#6b4e30" stroke-width="1.2">
+        <line x1="1420" y1="218" x2="1524" y2="218"/><line x1="1420" y1="242" x2="1524" y2="242"/>
+        <line x1="1420" y1="266" x2="1524" y2="266"/><line x1="1420" y1="290" x2="1524" y2="290"/>
+        <line x1="1420" y1="314" x2="1524" y2="314"/>
+      </g>
+      <rect x="1426" y="238" width="92" height="54" rx="4" fill="#fbf6eb" stroke="#6e5336" stroke-width="1.3"/>
+      <text x="1472" y="260" text-anchor="middle" font-family="ScalySans" font-size="12" font-weight="700" fill="#2c1a0d">Servant Stairs</text>
+      <text x="1472" y="278" text-anchor="middle" font-family="ScalySans" font-size="11.5" font-weight="700" fill="#4d351d">↓ G4 Kitchen</text>
+    </g>
+
+    <!-- ============ 5. BEDROOM FURNITURE (ALL NEUTRAL, NO SPECIAL HIGHLIGHTING) ============ -->
+    <g fill="#d5c6aa" stroke="#59432b" stroke-width="1.4">
+      <rect x="190" y="704" width="38" height="62" rx="2"/><rect x="190" y="704" width="38" height="14" fill="#ede3cf"/>
+      <rect x="546" y="700" width="44" height="66" rx="2"/><rect x="546" y="700" width="44" height="14" fill="#ede3cf"/>
+      <rect x="546" y="886" width="44" height="66" rx="2"/><rect x="546" y="938" width="44" height="14" fill="#ede3cf"/>
+      <rect x="198" y="896" width="54" height="32" rx="3" fill="#cdd4d9" stroke="#64727d" stroke-dasharray="4 3"/>
+      <rect x="272" y="896" width="42" height="32" rx="3" fill="#cdd4d9" stroke="#64727d" stroke-dasharray="4 3"/>
+    </g>
+
+    <!-- North Guest Row Furniture -->
+    <g fill="#d9ccb2" stroke="#59432b" stroke-width="1.3">
+      <rect x="646" y="200" width="40" height="52" rx="2"/><rect x="646" y="200" width="40" height="12" fill="#f2ead9"/>
+      <rect x="764" y="200" width="40" height="52" rx="2"/><rect x="764" y="200" width="40" height="12" fill="#f2ead9"/>
+      <rect x="882" y="200" width="40" height="52" rx="2"/><rect x="882" y="200" width="40" height="12" fill="#f2ead9"/>
+      <rect x="1000" y="200" width="40" height="52" rx="2"/><rect x="1000" y="200" width="40" height="12" fill="#f2ead9"/>
+      <!-- U4e Grand Guest Suite (neutral bed & plain writing desk, no Handout 1F!) -->
+      <rect x="1096" y="200" width="58" height="64" rx="2" fill="#cdb994" stroke="#59432b" stroke-width="1.5"/>
+      <rect x="1096" y="200" width="58" height="14" fill="#f2ead9"/>
+      <rect x="1194" y="210" width="68" height="34" rx="2" fill="#9c7240" stroke="#472d12" stroke-width="1.5"/>
+      <text x="1228" y="231" text-anchor="middle" font-family="ScalySans" font-size="10.2" fill="#fbf3e2">Writing Desk</text>
+      <rect x="1328" y="200" width="42" height="54" rx="2"/><rect x="1328" y="200" width="42" height="12" fill="#f2ead9"/>
+    </g>
+
+    <!-- South Guest Row Furniture (all identical neutral beds) -->
+    <g fill="#d9ccb2" stroke="#59432b" stroke-width="1.3">
+      <rect x="938" y="524" width="42" height="52" rx="2"/><rect x="938" y="564" width="42" height="12" fill="#f2ead9"/>
+      <rect x="1039" y="524" width="42" height="52" rx="2"/><rect x="1039" y="564" width="42" height="12" fill="#f2ead9"/>
+      <rect x="1140" y="524" width="42" height="52" rx="2"/><rect x="1140" y="564" width="42" height="12" fill="#f2ead9"/>
+      <rect x="1241" y="524" width="42" height="52" rx="2"/><rect x="1241" y="564" width="42" height="12" fill="#f2ead9"/>
+      <rect x="1338" y="524" width="40" height="52" rx="2"/><rect x="1338" y="564" width="40" height="12" fill="#f2ead9"/>
+      <rect x="1446" y="524" width="46" height="52" rx="2"/><rect x="1446" y="564" width="46" height="12" fill="#f2ead9"/>
+    </g>
+
+    <!-- ============ 6. MASONRY WALLS, CHIMNEYS & SHUTTERED GOTHIC WINDOWS ============ -->
+    <path d="M 170 186 L 1531 186 L 1531 589 L 909 589 L 909 791 L 607 791 L 607 976 L 170 976 Z"
+          fill="none" stroke="url(#wallHatch)" stroke-width="11" stroke-linejoin="miter"/>
+    <path d="M 170 186 L 1531 186 L 1531 589 L 909 589 L 909 791 L 607 791 L 607 976 L 170 976 Z"
+          fill="none" stroke="#1f150d" stroke-width="1.8" stroke-linejoin="miter"/>
+
+    <g stroke="#3a2a1c" stroke-width="6.5" stroke-linecap="square">
+      <line x1="607" y1="191" x2="607" y2="589"/>
+      <line x1="175" y1="589" x2="607" y2="589"/>
+      <line x1="175" y1="673" x2="607" y2="673"/>
+      <line x1="356" y1="673" x2="356" y2="972" stroke-width="5"/>
+      <line x1="420" y1="673" x2="420" y2="972" stroke-width="5"/>
+      <line x1="175" y1="824" x2="356" y2="824" stroke-width="5"/>
+      <line x1="420" y1="824" x2="603" y2="824" stroke-width="5"/>
+      <line x1="607" y1="346" x2="1526" y2="346" stroke-width="5.5"/>
+      <line x1="909" y1="421" x2="1526" y2="421" stroke-width="5.5"/>
+      <line x1="725" y1="191" x2="725" y2="346" stroke-width="4.5"/>
+      <line x1="843" y1="191" x2="843" y2="346" stroke-width="4.5"/>
+      <line x1="960" y1="191" x2="960" y2="346" stroke-width="4.5"/>
+      <line x1="1078" y1="191" x2="1078" y2="346" stroke-width="4.5"/>
+      <line x1="1280" y1="191" x2="1280" y2="346" stroke-width="4.5"/>
+      <line x1="1414" y1="191" x2="1414" y2="346" stroke-width="5.5"/>
+      <line x1="909" y1="421" x2="909" y2="589" stroke-width="6"/>
+      <line x1="1010" y1="421" x2="1010" y2="585" stroke-width="4.5"/>
+      <line x1="1111" y1="421" x2="1111" y2="585" stroke-width="4.5"/>
+      <line x1="1212" y1="421" x2="1212" y2="585" stroke-width="4.5"/>
+      <line x1="1313" y1="421" x2="1313" y2="585" stroke-width="4.5"/>
+      <line x1="1405" y1="421" x2="1405" y2="585" stroke-width="4.5"/>
+    </g>
+
+    <!-- Doorways -->
+    <g>
+      <!-- Heavy Double Oak Doors of U2 (oak brown) -->
+      <rect x="336" y="582" width="104" height="14" fill="#6b4423" stroke="#2c190a" stroke-width="1.6"/>
+      <line x1="388" y1="582" x2="388" y2="596" stroke="#f5e6c8" stroke-width="1.6"/>
+      <rect x="368" y="667" width="40" height="12" fill="#efe6d3"/>
+      <rect x="351" y="726" width="10" height="30" fill="#efe6d3"/>
+      <rect x="351" y="880" width="10" height="30" fill="#dde1e3"/>
+      <rect x="415" y="726" width="10" height="30" fill="#efe6d3"/>
+      <rect x="415" y="880" width="10" height="30" fill="#efe6d3"/>
+      <rect x="652" y="341" width="28" height="10" fill="#efe6d3"/>
+      <rect x="770" y="341" width="28" height="10" fill="#efe6d3"/>
+      <rect x="888" y="341" width="28" height="10" fill="#efe6d3"/>
+      <rect x="1006" y="341" width="28" height="10" fill="#efe6d3"/>
+      <rect x="1162" y="341" width="34" height="10" fill="#efe6d3"/>
+      <rect x="1334" y="341" width="28" height="10" fill="#efe6d3"/>
+      <rect x="1454" y="341" width="36" height="10" fill="#efe6d3"/>
+      <rect x="946" y="416" width="26" height="10" fill="#efe6d3"/>
+      <rect x="1047" y="416" width="26" height="10" fill="#efe6d3"/>
+      <rect x="1148" y="416" width="26" height="10" fill="#efe6d3"/>
+      <rect x="1249" y="416" width="26" height="10" fill="#efe6d3"/>
+      <rect x="1346" y="416" width="26" height="10" fill="#efe6d3"/>
+      <rect x="1454" y="416" width="32" height="10" fill="#efe6d3"/>
+    </g>
+
+    <!-- 3 Shuttered Gothic Windows on U2 Library -->
+    <g fill="#572616" stroke="#1e0b05" stroke-width="1.8">
+      <rect x="234" y="180" width="88" height="13"/><line x1="242" y1="186" x2="314" y2="186" stroke="#e4c686" stroke-width="2" stroke-dasharray="8 4"/>
+      <rect x="414" y="180" width="88" height="13"/><line x1="422" y1="186" x2="494" y2="186" stroke="#e4c686" stroke-width="2" stroke-dasharray="8 4"/>
+      <rect x="164" y="432" width="13" height="78"/><line x1="170" y1="440" x2="170" y2="502" stroke="#e4c686" stroke-width="2" stroke-dasharray="8 4"/>
+    </g>
+
+    <!-- Standard Gothic Windows -->
+    <g stroke="#2a1d12" stroke-width="1.3" fill="#fcfaf2">
+      <rect x="646" y="181" width="40" height="10"/><rect x="764" y="181" width="40" height="10"/>
+      <rect x="882" y="181" width="40" height="10"/><rect x="1000" y="181" width="40" height="10"/>
+      <rect x="1116" y="181" width="48" height="10"/><rect x="1216" y="181" width="40" height="10"/>
+      <rect x="1328" y="181" width="44" height="10"/>
+      <rect x="940" y="584" width="38" height="10"/><rect x="1041" y="584" width="38" height="10"/>
+      <rect x="1142" y="584" width="38" height="10"/><rect x="1243" y="584" width="38" height="10"/>
+      <rect x="1340" y="584" width="36" height="10"/><rect x="1450" y="584" width="42" height="10"/>
+      <rect x="165" y="886" width="10" height="44"/><rect x="240" y="971" width="54" height="10"/>
+      <rect x="488" y="971" width="54" height="10"/><rect x="602" y="720" width="10" height="44"/>
+      <rect x="720" y="786" width="76" height="10"/>
+    </g>
+
+    <!-- UPPER FLOOR CHIMNEYS / FIREPLACES -->
+    <g transform="translate(160, 294)">
+      <rect x="0" y="0" width="26" height="76" fill="#463423" stroke="#1f150d" stroke-width="1.8"/>
+      <rect x="9" y="12" width="17" height="52" fill="#a2adb5"/>
+    </g>
+    <g transform="translate(162, 744)">
+      <rect x="0" y="0" width="22" height="54" fill="#463423" stroke="#1f150d" stroke-width="1.6"/>
+      <rect x="8" y="10" width="14" height="34" fill="#a2adb5"/>
+    </g>
+    <g transform="translate(1152, 178)">
+      <rect x="0" y="0" width="56" height="22" fill="#463423" stroke="#1f150d" stroke-width="1.6"/>
+      <rect x="10" y="7" width="36" height="15" fill="#d96b27"/>
+      <rect x="16" y="10" width="24" height="10" fill="#f3b644"/>
+    </g>
+    <g transform="translate(711, 178)">
+      <rect x="0" y="0" width="28" height="20" fill="#463423" stroke="#1f150d" stroke-width="1.5"/>
+      <rect x="6" y="6" width="16" height="14" fill="#d96b27"/>
+    </g>
+
+    <!-- ============ 7. COMPASS ROSE (TOP RIGHT) ============ -->
+    <g transform="translate(1638, 250)">
+      <circle cx="0" cy="0" r="44" fill="rgba(250, 245, 234, 0.72)" stroke="#8b7352" stroke-width="1.5"/>
+      <circle cx="0" cy="0" r="37" fill="none" stroke="#b59d78" stroke-width="0.9" stroke-dasharray="3 3"/>
+      <polygon points="0,-22 5.5,-5.5 22,0 5.5,5.5 0,22 -5.5,5.5 -22,0 -5.5,-5.5" fill="#c9ad6a" stroke="#5c4628" stroke-width="1" transform="rotate(45)"/>
+      <polygon points="0,-40 7.5,-7.5 0,0" fill="#7c191e"/>
+      <polygon points="0,-40 -7.5,-7.5 0,0" fill="#3b2614"/>
+      <polygon points="0,40 7.5,7.5 0,0" fill="#3b2614"/>
+      <polygon points="0,40 -7.5,7.5 0,0" fill="#b89b6a"/>
+      <polygon points="40,0 7.5,7.5 0,0" fill="#3b2614"/>
+      <polygon points="40,0 7.5,-7.5 0,0" fill="#b89b6a"/>
+      <polygon points="-40,0 -7.5,-7.5 0,0" fill="#3b2614"/>
+      <polygon points="-40,0 -7.5,7.5 0,0" fill="#b89b6a"/>
+      <circle cx="0" cy="0" r="4" fill="#f7eed7" stroke="#3b2614" stroke-width="1.5"/>
+      <text x="0" y="-49" text-anchor="middle" font-family="MrEaves" font-size="17" font-weight="700" fill="#6b151a">N</text>
+      <text x="0" y="60" text-anchor="middle" font-family="MrEaves" font-size="15" font-weight="700" fill="#3b2614">S</text>
+      <text x="53" y="6" text-anchor="middle" font-family="MrEaves" font-size="15" font-weight="700" fill="#3b2614">E</text>
+      <text x="-53" y="6" text-anchor="middle" font-family="MrEaves" font-size="15" font-weight="700" fill="#3b2614">W</text>
+    </g>
+  </svg>
+
+  <!-- ============ SPOILER-FREE HTML OVERLAYS ============ -->
+  <div class="overlay-layer">
+    <div class="cliff-banner" style="left: 514px; top: 135px;">Sheer Surbrin Valley Cliff — North &amp; West Facade</div>
+    <div class="cliff-banner cliff-west">Dressed Stone Facade • Sheer Valley Cliff</div>
+
+    <!-- U2 Monumental Library Neutral Architectural Callouts -->
+    <div class="lib-hdr">U2. GRAND LIBRARY &amp; STUDY</div>
+    <div class="lib-note" style="left: 234px; top: 252px; width: 310px;">
+      <strong>Double-Height Vaulted Chamber (+14 ft Mezzanine)</strong><br/>
+      <em>Dashed line: Upper bookcase catwalk • SW Spiral Stair</em>
+    </div>
+    <div class="lib-note" style="left: 244px; top: 468px; width: 290px;">
+      <strong>Three Tall Shuttered Gothic Windows (2N + 1W)</strong><br/>
+      <em>Heavy interior oak shutters &amp; dark velvet drapes</em>
+    </div>
+
+    <!-- U2 Double Oak Doors Neutral Callout -->
+    <div class="door-callout">
+      <strong>HEAVY DOUBLE OAK DOORS</strong><br/>
+      <em>Main entrance to the vaulted library &amp; private study</em>
+    </div>
+
+    <!-- U1 Atrium Void Label -->
+    <div class="room-label" style="left: 644px; top: 618px; width: 228px;">
+      <div class="rm-code" style="font-size:17px;">U1. OPEN ATRIUM VOID</div>
+      <div class="rm-sub bold" style="margin-top:5px;">Overlooks G1 Entrance Hall Below</div>
+      <div class="rm-sub ital" style="margin-top:4px;">Open timber railing along the upper gallery</div>
+    </div>
+
+    <!-- U3 Southwest Family Wing (No NPC names — blank write-in lines!) -->
+    <div class="wing-badge" style="left: 186px; top: 682px;">U3. FAMILY WING</div>
+    <div class="room-label" style="left: 228px; top: 722px; width: 122px;">
+      <div class="rm-code">U3a. MASTER CHAMBER</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 184px; top: 842px; width: 162px;">
+      <div class="rm-code cold">U3d. SITTING PARLOR</div>
+      <div class="rm-sub ital">Unheated / shuttered</div>
+    </div>
+    <div class="room-label" style="left: 428px; top: 722px; width: 114px;">
+      <div class="rm-code">U3b. FAMILY CHAMBER</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 428px; top: 850px; width: 118px;">
+      <div class="rm-code">U3c. FAMILY CHAMBER</div>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- U4 Guest Wing Corridor Badge -->
+    <div class="wing-badge" style="left: 616px; top: 370px; font-size:13px; padding:3px 12px;">U4. GUEST WING CORRIDOR (12 CHAMBERS)</div>
+
+    <!-- U4 North Row (U4a–U4f — No guest names!) -->
+    <div class="room-label" style="left: 611px; top: 268px; width: 110px;">
+      <div class="rm-code" style="font-size:14px;">U4a. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 729px; top: 268px; width: 110px;">
+      <div class="rm-code" style="font-size:14px;">U4b. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 847px; top: 268px; width: 108px;">
+      <div class="rm-code" style="font-size:14px;">U4c. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 964px; top: 268px; width: 110px;">
+      <div class="rm-code" style="font-size:14px;">U4d. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 1088px; top: 268px; width: 184px;">
+      <div class="rm-code">U4e. GRAND GUEST SUITE</div>
+      <div class="rm-sub ital">Hearth &amp; Writing Desk</div>
+      <div class="write-line" style="width:76%;"></div>
+    </div>
+    <div class="room-label" style="left: 1286px; top: 268px; width: 122px;">
+      <div class="rm-code" style="font-size:14px;">U4f. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- U4 South Row (U4g–U4l — All neutral, no guest names!) -->
+    <div class="room-label" style="left: 913px; top: 440px; width: 93px;">
+      <div class="rm-code" style="font-size:14px;">U4g. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 1014px; top: 440px; width: 93px;">
+      <div class="rm-code" style="font-size:14px;">U4h. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 1115px; top: 440px; width: 93px;">
+      <div class="rm-code" style="font-size:14px;">U4i. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 1216px; top: 440px; width: 93px;">
+      <div class="rm-code" style="font-size:14px;">U4j. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 1317px; top: 440px; width: 84px;">
+      <div class="rm-code" style="font-size:13.5px;">U4k. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+    <div class="room-label" style="left: 1409px; top: 440px; width: 118px;">
+      <div class="rm-code" style="font-size:14px;">U4l. GUEST</div>
+      <div class="rm-sub ital">Chamber</div>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- PLAYER NOTES & LODGING ROSTER CARD IN OPEN SE ELBOW -->
+    <div class="notes-card">
+      <div class="notes-hdr">
+        <span style="white-space:nowrap;">PLAYER NOTES — LODGING ROSTER &amp; FIELD LOG</span>
+        <span style="font-family:'ScalySans',sans-serif; font-size:12.5px; opacity:0.94; white-space:nowrap;">162 × 94 FT L-KEEP</span>
+      </div>
+      <div class="notes-body">
+        <div class="notes-col">
+          <h3>ESTATE LODGING ROSTER</h3>
+          <div class="roster-grid" style="row-gap: 14px;">
+            <div class="roster-row"><span class="code">U3a</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4f</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U3b</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4g</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U3c</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4h</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4a</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4i</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4b</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4j</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4c</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4k</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4d</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4l</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">U4e</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">E2a</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">G9a</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">E2b</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">G9b</span><span class="blank"></span></div>
+            <div class="roster-row"><span class="code">G9c</span><span class="blank"></span></div>
+          </div>
+          <div style="margin-top:16px; font-family:'Bookinsanity',Georgia,serif; font-style:italic; font-size:12px; color:#5b4938; line-height:1.35;">
+            Track where each guest, family member, retainer, and party member lodges during the evening wake.
+          </div>
+        </div>
+        <div class="notes-divider"></div>
+        <div class="notes-col">
+          <h3>CLUES, ALIBIS &amp; OBSERVATIONS</h3>
+          <div class="clue-lines">
+            <div class="clue-line"></div>
+            <div class="clue-line"></div>
+            <div class="clue-line"></div>
+            <div class="clue-line"></div>
+            <div class="clue-line"></div>
+            <div class="clue-line"></div>
+            <div class="clue-line"></div>
+            <div class="clue-line"></div>
+            <div class="clue-line"></div>
+            <div class="clue-line"></div>
+            <div class="clue-line"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM LEGEND BAR (MATCHING SHEET 1) -->
+  <div class="legend">
+    <div class="leg-group">
+      <div class="leg-item">
+        <svg width="26" height="14"><rect x="1" y="2" width="24" height="10" fill="url(#wallHatch)" stroke="#1f150d" stroke-width="1.2"/></svg>
+        <span>Dressed Stone Wall</span>
+      </div>
+      <div class="leg-item">
+        <svg width="26" height="14"><rect x="1" y="2" width="24" height="10" fill="#572616" stroke="#1e0b05" stroke-width="1.2"/><line x1="4" y1="7" x2="22" y2="7" stroke="#e4c686" stroke-width="1.8" stroke-dasharray="4 2"/></svg>
+        <span>Shuttered Gothic Window</span>
+      </div>
+      <div class="leg-item">
+        <svg width="24" height="14"><line x1="1" y1="7" x2="23" y2="7" stroke="#85653d" stroke-width="2" stroke-dasharray="5 3"/></svg>
+        <span>+14 ft Mezzanine Balcony</span>
+      </div>
+      <div class="leg-item">
+        <svg width="22" height="14"><rect x="1" y="2" width="10" height="10" fill="#d96b27" stroke="#1f150d" stroke-width="1"/><rect x="11" y="2" width="10" height="10" fill="#a2adb5" stroke="#1f150d" stroke-width="1"/></svg>
+        <span>Lit / Cold Hearth</span>
+      </div>
+      <div class="leg-item">
+        <svg width="16" height="16"><rect x="1" y="1" width="14" height="14" fill="url(#coldSlate)" stroke="#64727d" stroke-width="1.2"/></svg>
+        <span>Unheated Room</span>
+      </div>
+    </div>
+
+    <div class="leg-note">
+      <strong>Player Handout:</strong> Spoiler-free upper floor &amp; vaulted library architectural plan.
+    </div>
+
+    <div class="scale-wrap">
+      <div class="scale-title">TRUE SCALE (1 sq = 10 ft)</div>
+      <svg width="256" height="22" viewBox="0 0 256 22">
+        <rect x="0" y="2" width="42" height="6" fill="#3a2a1c"/>
+        <rect x="42" y="2" width="42" height="6" fill="#faf5e9" stroke="#3a2a1c" stroke-width="1"/>
+        <rect x="84" y="2" width="84" height="6" fill="#3a2a1c"/>
+        <rect x="168" y="2" width="84" height="6" fill="#faf5e9" stroke="#3a2a1c" stroke-width="1"/>
+        <text x="0" y="20" font-family="ScalySans" font-size="10.5" fill="#3a2a1c">0</text>
+        <text x="42" y="20" text-anchor="middle" font-family="ScalySans" font-size="10.5" fill="#3a2a1c">5</text>
+        <text x="84" y="20" text-anchor="middle" font-family="ScalySans" font-size="10.5" fill="#3a2a1c">10</text>
+        <text x="168" y="20" text-anchor="middle" font-family="ScalySans" font-size="10.5" fill="#3a2a1c">20</text>
+        <text x="252" y="20" text-anchor="end" font-family="ScalySans" font-size="10.5" fill="#3a2a1c">30 ft</text>
+      </svg>
+    </div>
+  </div>
+</div>
+</body>
+</html>
