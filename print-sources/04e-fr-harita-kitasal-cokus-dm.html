@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Dead Reckoning — Continental Collapse Map: Day 10–18 (DM Reference — 300 DPI)</title>
+<style>
+  @font-face {
+    font-family: 'MrEaves';
+    src: url('./fonts/Mr Eaves Small Caps.otf') format('opentype');
+    font-weight: 400 900;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeRegular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeItalic.otf') format('opentype');
+    font-weight: 400;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Bold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Italic.otf') format('opentype');
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1750px;
+    height: 1250px;
+    overflow: hidden;
+    background: #231911;
+    font-family: 'ScalySans', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1750px;
+    height: 1250px;
+    overflow: hidden;
+  }
+
+  /* High-res border-free & scale-bar-free Continental Sword Coast & Heartlands base (3500x2500) */
+  .map-base {
+    position: absolute;
+    inset: 0;
+    width: 1750px;
+    height: 1250px;
+    object-fit: cover;
+    filter: sepia(0.08) contrast(1.03) brightness(0.98) saturate(0.93);
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 54% 48%, rgba(255, 250, 238, 0) 56%, rgba(36, 22, 10, 0.22) 94%, rgba(22, 14, 7, 0.42) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Clean antique frame matching 04c & 04d (masks outer 14px cleanly) */
+  .map-border {
+    position: absolute;
+    inset: 14px;
+    border: 2.5px solid #4a331c;
+    box-shadow:
+      0 0 0 14px #2a1d12,
+      inset 0 0 0 4px rgba(242, 229, 200, 0.35),
+      inset 0 0 0 6px rgba(58, 38, 20, 0.5);
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  svg.rings-layer {
+    position: absolute;
+    inset: 0;
+    width: 1750px;
+    height: 1250px;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .ui-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  /* Ring Pill Callouts (matching 04c visual language) */
+  .pill {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(20, 12, 6, 0.42);
+  }
+  .pill.outer {
+    color: #fffaf0;
+    border: 1.5px solid rgba(255, 250, 240, 0.88);
+  }
+  .pill.inner {
+    background: rgba(252, 247, 236, 0.96);
+    border: 1.6px dashed;
+    font-size: 11.2px;
+    padding: 1.5px 6.5px;
+  }
+  .pill.catastrophe {
+    background: rgba(128, 12, 22, 0.95);
+    color: #fff6e6;
+    border: 1.6px dashed #ffd98a;
+    font-size: 11.6px;
+    padding: 2px 8px;
+    box-shadow: 0 3px 10px rgba(80, 5, 10, 0.55);
+  }
+
+  /* Subtle 04c/04d Regional Inset Bounds Tag */
+  .inset-tag {
+    position: absolute;
+    padding: 1.5px 6px;
+    border-radius: 3px;
+    background: rgba(250, 243, 228, 0.88);
+    border: 1px dashed rgba(94, 58, 22, 0.72);
+    font-family: 'ScalySans', sans-serif;
+    font-size: 10.2px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #543415;
+    white-space: nowrap;
+  }
+
+  /* Anauroch Buried Phaerimm / Fallen Netheril Tactical Callout */
+  .phaerimm-callout {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: rgba(252, 242, 236, 0.94);
+    border: 1.7px solid #960f1b;
+    border-radius: 5px;
+    padding: 4px 8px;
+    box-shadow: 0 4px 12px rgba(58, 8, 12, 0.34);
+    text-align: center;
+    line-height: 1.22;
+  }
+  .phaerimm-callout .ph-title {
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 12.6px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #8f0b17;
+    white-space: nowrap;
+  }
+  .phaerimm-callout .ph-sub {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    font-size: 10.6px;
+    color: #4a1e1c;
+    white-space: nowrap;
+  }
+
+  /* DM Tracker Header Badge (Open Trackless Sea below Gundarlun, above Ruathym) */
+  .epicenter-badge {
+    position: absolute;
+    left: 24px;
+    top: 292px;
+    width: 318px;
+    background: rgba(251, 246, 234, 0.95);
+    border: 1.8px solid #6b4e30;
+    border-radius: 6px;
+    padding: 7px 11px;
+    box-shadow: 0 6px 16px rgba(20, 12, 5, 0.36);
+    font-size: 11.2px;
+    line-height: 1.35;
+    color: #322114;
+  }
+  .ep-title {
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 13.8px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #7a171b;
+    border-bottom: 1px solid rgba(139, 115, 82, 0.45);
+    padding-bottom: 2.5px;
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+
+  /* Compact Continental Collapse Legend Card (Open Trackless Sea below Flamsterd, left of Nelanther) */
+  .legend-card {
+    position: absolute;
+    left: 24px;
+    bottom: 22px;
+    width: 386px;
+    background: linear-gradient(180deg, rgba(251, 246, 234, 0.96) 0%, rgba(242, 232, 211, 0.96) 100%);
+    border: 2.2px solid #593b1f;
+    border-radius: 7px;
+    box-shadow: 0 8px 22px rgba(20, 12, 5, 0.48);
+    overflow: hidden;
+  }
+  .leg-hdr {
+    background: linear-gradient(90deg, #3c1710 0%, #662018 50%, #3c1710 100%);
+    color: #fffaf0;
+    padding: 5.5px 12px 4.5px;
+    text-align: center;
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border-bottom: 1.5px solid #c9ad6a;
+  }
+  .leg-subkey {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 4px 10px;
+    background: rgba(210, 192, 158, 0.28);
+    border-bottom: 1px solid rgba(125, 103, 73, 0.4);
+    font-size: 11px;
+    font-weight: 700;
+    color: #2f1f12;
+  }
+  .key-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .leg-rows {
+    padding: 5.5px 11px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+  }
+  .leg-row {
+    display: grid;
+    grid-template-columns: 24px 96px 1fr;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.2px;
+    line-height: 1.18;
+    color: #2b1d12;
+  }
+  .leg-day {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .leg-anchor {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    font-size: 11.1px;
+    color: #4a3726;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .leg-foot {
+    margin: 3.5px 10px 7.5px;
+    padding: 5px 8px;
+    background: rgba(154, 14, 24, 0.10);
+    border: 1.2px solid rgba(154, 14, 24, 0.45);
+    border-radius: 5px;
+    font-size: 10.3px;
+    line-height: 1.28;
+    color: #361714;
+  }
+  .leg-foot strong {
+    color: #8b0d17;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <!-- 1. HIGH-RES BORDER-FREE & SCALE-BAR-FREE CONTINENTAL BASE (3500x2500) -->
+  <img class="map-base" src="./assets/sword-coast-continental-base.jpg" alt="Continental Sword Coast and Heartlands Base Map" />
+  <div class="vignette"></div>
+  <div class="map-border"></div>
+
+  <!-- 2. UNIFIED-SCALE CONTINENTAL RINGS (EXACT SAME k = 0.19524/day AS 04c & 04d!)
+       Epicenter Xinlenal = (543.75, 248.05) on 1750x1250 continental canvas:
+         Day  6 Out / Day 11 In:  244.0 px (Waterdeep — 100% Charge benchmark from 04c)
+         Day 10 Out:              473.4 px (04c regional limit — Greypeaks / High Moor)
+         Day 12 Out / In:         675.6 px (Baldur's Gate, Moonshae, W. Anauroch) / 294.1 px (High Forest)
+         Day 14 Out / In:         974.3 px (Full Anauroch, Amn, Cormyr Gate)      / 429.1 px (Anauroch Rim)
+         Day 16 Out / In:        1415.7 px (Cormyr, Dalelands, Myth Drannor, Sembia) / 628.5 px (BG Rim / W. Anauroch)
+         Day 18 In (APOCALYPSE):  923.8 px (ALL ANAUROCH — BURIED PHAERIMM & NETHERIL AWAKEN! + BG/Elturel/Amn)
+  -->
+  <svg class="rings-layer" viewBox="0 0 1750 1250" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="epiGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#8b181c" stop-opacity="0.45"/>
+        <stop offset="70%" stop-color="#8b181c" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#8b181c" stop-opacity="0"/>
+      </radialGradient>
+      <!-- Subtle crimson threat aura over central Anauroch (Shadow Sea / Fallen Netheril / Buried Phaerimm) -->
+      <radialGradient id="anaurochThreat" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#a10a16" stop-opacity="0.24"/>
+        <stop offset="55%" stop-color="#a10a16" stop-opacity="0.11"/>
+        <stop offset="100%" stop-color="#a10a16" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <!-- Subtle crimson danger tint over the heart of Anauroch (buried Phaerimm & Fallen Netheril) -->
+    <ellipse cx="1270" cy="560" rx="145" ry="125" transform="rotate(-14 1270 560)" fill="url(#anaurochThreat)"/>
+
+    <!-- Subtle crimson glow at Xinlenal epicenter -->
+    <circle cx="543.75" cy="248.05" r="24" fill="url(#epiGlow)"/>
+
+    <!-- Subtle dashed bounding box showing the exact 04c / 04d Regional Map area -->
+    <rect x="222.3" y="14" width="832.1" height="579.2"
+          fill="none" stroke="rgba(255, 248, 232, 0.45)" stroke-width="3.2" stroke-dasharray="6 5"/>
+    <rect x="222.3" y="14" width="832.1" height="579.2"
+          fill="none" stroke="rgba(96, 58, 20, 0.62)" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- ============ WHITE/CREAM CONTRAST HALOS UNDER ALL RINGS ============ -->
+    <g fill="none" stroke="rgba(255, 249, 236, 0.56)">
+      <!-- Reference Rings from 04c -->
+      <circle cx="543.75" cy="248.05" r="244.0" stroke-width="5.8"/>
+      <circle cx="543.75" cy="248.05" r="473.4" stroke-width="5.2"/>
+      <!-- Post-Day 10 Outer Halos -->
+      <circle cx="543.75" cy="248.05" r="675.6" stroke-width="5.8"/>
+      <circle cx="543.75" cy="248.05" r="974.3" stroke-width="6.0"/>
+      <circle cx="543.75" cy="248.05" r="1415.7" stroke-width="6.2"/>
+      <!-- Post-Day 10 Inner Halos (Dashed) -->
+      <circle cx="543.75" cy="248.05" r="294.1" stroke-width="4.4" stroke-dasharray="8 6"/>
+      <circle cx="543.75" cy="248.05" r="429.1" stroke-width="4.6" stroke-dasharray="9 6"/>
+      <circle cx="543.75" cy="248.05" r="628.5" stroke-width="4.8" stroke-dasharray="9 6"/>
+      <!-- Day 18 Inner Apocalyptic Halo -->
+      <circle cx="543.75" cy="248.05" r="923.8" stroke="rgba(255, 246, 224, 0.72)" stroke-width="6.6" stroke-dasharray="11 6"/>
+    </g>
+
+    <!-- ============ INNER RINGS (DASHED — DEAD RISE) ============ -->
+    <g fill="none">
+      <!-- Day 12 Inner (High Forest / Daggerford) -->
+      <circle cx="543.75" cy="248.05" r="294.1" stroke="#16599c" stroke-width="2.3" stroke-dasharray="8 6"/>
+      <!-- Day 14 Inner (High Moor / Western Rim of Anauroch) -->
+      <circle cx="543.75" cy="248.05" r="429.1" stroke="#d45c0c" stroke-width="2.4" stroke-dasharray="9 6"/>
+      <!-- Day 16 Inner (Baldur's Gate Rim & Western Anauroch Sands) -->
+      <circle cx="543.75" cy="248.05" r="628.5" stroke="#6d248f" stroke-width="2.5" stroke-dasharray="9 6"/>
+      <!-- Day 18 Inner — APOCALYPTIC THRESHOLD (ALL OF ANAUROCH / PHAERIMM + BG / ELTUREL / AMN!) -->
+      <circle cx="543.75" cy="248.05" r="923.8" stroke="#a10a16" stroke-width="3.4" stroke-dasharray="11 6"/>
+    </g>
+
+    <!-- ============ OUTER RINGS (SOLID — SOUL BOTTLENECK / RESURRECTION FAILS) ============ -->
+    <g fill="none">
+      <!-- Day 6 Outer = Day 11 Inner (Waterdeep Threshold — matches 04c rose) -->
+      <circle cx="543.75" cy="248.05" r="244.0" stroke="#c91c5d" stroke-width="3.1"/>
+      <!-- Day 10 Outer (04c Regional Map Limit — matches 04c charcoal) -->
+      <circle cx="543.75" cy="248.05" r="473.4" stroke="#262320" stroke-width="2.6" stroke-opacity="0.90"/>
+      <!-- Day 12 Outer (Baldur's Gate, Moonshae Isles, Western Anauroch) -->
+      <circle cx="543.75" cy="248.05" r="675.6" stroke="#16599c" stroke-width="3.1"/>
+      <!-- Day 14 Outer (All of Anauroch, Elturel, Amn / Athkatla, Cormyr Gate) -->
+      <circle cx="543.75" cy="248.05" r="974.3" stroke="#d45c0c" stroke-width="3.2"/>
+      <!-- Day 16 Outer (Cormyr, Dalelands, Cormanthor / Myth Drannor, Sembia, Gulthmere) -->
+      <circle cx="543.75" cy="248.05" r="1415.7" stroke="#6d248f" stroke-width="3.4"/>
+    </g>
+
+    <!-- ============ EPICENTER & KEY CONTINENTAL THRESHOLD MARKERS ============ -->
+    <!-- Xinlenal Epicenter -->
+    <g transform="translate(543.75, 248.05)">
+      <circle cx="0" cy="0" r="6.8" fill="#8b181c" stroke="#fff8e8" stroke-width="1.8"/>
+      <circle cx="0" cy="0" r="2.6" fill="#ffd97a"/>
+    </g>
+    <!-- Key city highlight rings centered on exact city dots: Waterdeep, Baldur's Gate, Suzail, Myth Drannor -->
+    <circle cx="571" cy="491" r="7.5" fill="none" stroke="#c91c5d" stroke-width="2.2"/>
+    <circle cx="736" cy="891" r="7.5" fill="none" stroke="#16599c" stroke-width="2.2"/>
+    <circle cx="1282" cy="926" r="7.5" fill="none" stroke="#d45c0c" stroke-width="2.2"/>
+    <circle cx="1615" cy="686" r="7.5" fill="none" stroke="#6d248f" stroke-width="2.2"/>
+    <!-- Anauroch / Shadow Sea Phaerimm Vaults tactical halo (open center so "Shadow Sea" text remains 100% legible) -->
+    <circle cx="1293" cy="628" r="19" fill="rgba(161, 10, 22, 0.10)" stroke="#a10a16" stroke-width="1.9" stroke-dasharray="5 3"/>
+  </svg>
+
+  <!-- 3. RING CALLOUT PILLS, PHAERIMM CALLOUT & DM COLLAPSE LEGEND -->
+  <div class="ui-layer">
+
+    <!-- 04c/04d REGIONAL MAP BOUNDS MINI TAG (centered cleanly ON the bottom dashed border over open Sea of Swords) -->
+    <div class="inset-tag" style="left: 495px; top: 593px; transform: translate(-50%, -50%);">04c / 04d Regional Map Area</div>
+
+    <!-- XINLENAL EPICENTER MINI TAG (cleanly east of epicenter in open hills above Triboar) -->
+    <div class="pill outer" style="left: 604px; top: 230px; background: #5c1014; font-size: 10.4px; padding: 1.5px 5.5px;">★ Xinlenal</div>
+
+    <!-- WATERDEEP DUAL THRESHOLD PILL (open Sea of Swords WSW of Waterdeep, angle 115 deg -> 441, 469) -->
+    <div class="pill outer" style="left: 441px; top: 469px; background: #c91c5d; font-size: 11px;">D6 Out / D11 In • WD</div>
+
+    <!-- OUTER RING PILLS (Arrayed cleanly across open SE terrain & Sea of Fallen Stars) -->
+    <!-- D10 Out (R=473.4): angle 36 deg -> (927, 526), open hills east of Southwood -->
+    <div class="pill outer" style="left: 927px; top: 526px; background: #262320;">D10 Out</div>
+    <!-- D12 Out (R=675.6): angle 37 deg -> (1083, 655), open desert-edge east of Najara -->
+    <div class="pill outer" style="left: 1083px; top: 655px; background: #16599c;">D12 Out</div>
+    <!-- D14 Out (R=974.3): angle 54 deg -> (1116, 1036), open plains south of Sunset Mountains -->
+    <div class="pill outer" style="left: 1116px; top: 1036px; background: #d45c0c;">D14 Out</div>
+    <!-- D16 Out (R=1415.7): angle 37.5 deg -> (1665, 1109), open Sea of Fallen Stars east of Gulthmere -->
+    <div class="pill outer" style="left: 1665px; top: 1109px; background: #6d248f;">D16 Out</div>
+
+    <!-- INNER RING PILLS (Arrayed cleanly down open Sea of Swords) -->
+    <!-- In D12 (R=294.1): angle 106 deg -> (463, 531), open Sea of Swords -->
+    <div class="pill inner" style="left: 463px; top: 531px; color: #16599c; border-color: #16599c;">In D12</div>
+    <!-- In D14 (R=429.1): angle 93 deg -> (521, 677), open Sea of Swords -->
+    <div class="pill inner" style="left: 521px; top: 677px; color: #d45c0c; border-color: #d45c0c;">In D14</div>
+    <!-- In D16 (R=628.5): angle 91 deg -> (533, 876), open Sea of Swords west of Baldur's Gate -->
+    <div class="pill inner" style="left: 533px; top: 876px; color: #6d248f; border-color: #6d248f;">In D16</div>
+
+    <!-- DAY 18 INNER APOCALYPSE PILLS (Both along open Heartlands plains & East Anauroch sand rim!) -->
+    <!-- In D18 (R=923.8): angle 57.5 deg -> (1040, 1027), wide-open plains clear of Inaebor & Troll Mountains -->
+    <div class="pill catastrophe" style="left: 1040px; top: 1027px;">In D18</div>
+    <!-- In D18 Anauroch Callout Pill on arc: angle 20 deg -> (1412, 564), open sand east of "Anauroch" -->
+    <div class="pill catastrophe" style="left: 1412px; top: 564px;">In D18 • Anauroch</div>
+
+    <!-- ANAUROCH SECONDARY CATASTROPHE CALLOUT (Open desert sands north of "Anauroch", left of At'ar's Looking Glass) -->
+    <div class="phaerimm-callout" style="left: 1242px; top: 478px;">
+      <div class="ph-title" style="display:flex; align-items:center; justify-content:center; gap:5px;">
+        <svg width="13" height="12" viewBox="0 0 14 13" style="flex:none; margin-top:-1px;">
+          <path d="M7 0.8 L13.2 11.8 L0.8 11.8 Z" fill="#8f0b17"/>
+          <rect x="6.3" y="4.2" width="1.4" height="4.2" rx="0.5" fill="#fff6e6"/>
+          <circle cx="7" cy="10.1" r="0.85" fill="#fff6e6"/>
+        </svg>
+        <span>BURIED PHAERIMM &amp; FALLEN NETHERIL</span>
+      </div>
+      <div class="ph-sub">Day 16–18 Inner Ring awakens Anauroch's ancient dead</div>
+    </div>
+
+    <!-- DM TRACKER HEADER BADGE (Open Trackless Sea below Gundarlun, above Ruathym) -->
+    <div class="epicenter-badge">
+      <div class="ep-title">CONTINENTAL COLLAPSE — DM TRACKER</div>
+      <div><strong>Epicenter:</strong> Xinlenal (Neverwinter Wood)</div>
+      <div><strong>Bridge:</strong> D6 Out / D11 In = Waterdeep • D10 = 04c Edge</div>
+      <div style="font-style:italic; color:#5a4633; margin-top:1.5px;">Unified accelerating expansion • Even days post-Day 10.</div>
+    </div>
+
+    <!-- CONTINENTAL COLLAPSE LEGEND CARD (Open Trackless Sea below Flamsterd, left of Nelanther) -->
+    <div class="legend-card">
+      <div class="leg-hdr">CONTINENTAL TIMELINE (DAY 10–18)</div>
+      <div class="leg-subkey">
+        <div class="key-item">
+          <svg width="24" height="8"><line x1="0" y1="4" x2="24" y2="4" stroke="#2b1d12" stroke-width="3"/></svg>
+          <span>Outer (Souls Trapped)</span>
+        </div>
+        <div class="key-item">
+          <svg width="24" height="8"><line x1="0" y1="4" x2="24" y2="4" stroke="#2b1d12" stroke-width="2.4" stroke-dasharray="6 4"/></svg>
+          <span>Inner (Dead Rise)</span>
+        </div>
+      </div>
+
+      <div class="leg-rows">
+        <div class="leg-row">
+          <svg width="24" height="10"><line x1="0" y1="5" x2="24" y2="5" stroke="#c91c5d" stroke-width="3.2"/></svg>
+          <span class="leg-day" style="color:#c91c5d;">D6 Out / D11 In</span>
+          <span class="leg-anchor">Waterdeep (100% Charge)</span>
+        </div>
+        <div class="leg-row">
+          <svg width="24" height="10"><line x1="0" y1="5" x2="24" y2="5" stroke="#262320" stroke-width="2.8"/></svg>
+          <span class="leg-day" style="color:#262320;">Day 10 Out</span>
+          <span class="leg-anchor">04c Limit • High Moor</span>
+        </div>
+        <div class="leg-row">
+          <svg width="24" height="10"><line x1="0" y1="5" x2="24" y2="5" stroke="#16599c" stroke-width="3.2"/></svg>
+          <span class="leg-day" style="color:#16599c;">Day 12</span>
+          <span class="leg-anchor">Out: Baldur's Gate • In: High Forest</span>
+        </div>
+        <div class="leg-row">
+          <svg width="24" height="10"><line x1="0" y1="5" x2="24" y2="5" stroke="#d45c0c" stroke-width="3.2"/></svg>
+          <span class="leg-day" style="color:#d45c0c;">Day 14</span>
+          <span class="leg-anchor">Out: Anauroch/Amn • In: Anauroch Rim</span>
+        </div>
+        <div class="leg-row">
+          <svg width="24" height="10"><line x1="0" y1="5" x2="24" y2="5" stroke="#6d248f" stroke-width="3.2"/></svg>
+          <span class="leg-day" style="color:#6d248f;">Day 16</span>
+          <span class="leg-anchor">Out: Cormyr/Myth Dr. • In: BG Rim</span>
+        </div>
+        <div class="leg-row">
+          <svg width="24" height="10"><line x1="0" y1="5" x2="24" y2="5" stroke="#a10a16" stroke-width="3.2" stroke-dasharray="6 4"/></svg>
+          <span class="leg-day" style="color:#a10a16;">Day 18 In</span>
+          <span class="leg-anchor"><strong>ALL ANAUROCH (Phaerimm!)</strong> • BG/Amn</span>
+        </div>
+      </div>
+
+      <div class="leg-foot">
+        <strong>Point of No Return (Day 16–18):</strong> Inner Ring sweeps Anauroch — buried <strong>Phaerimm &amp; Fallen Netheril</strong> dead awaken, eclipsing even Shar's design.
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
