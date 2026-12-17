@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Dead Reckoning — Campaign Node Map (300 DPI Print Source)</title>
+<style>
+  @font-face {
+    font-family: 'MrEaves';
+    src: url('./fonts/Mr Eaves Small Caps.otf') format('opentype');
+    font-weight: 400 900;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeRegular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeBold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeItalic.otf') format('opentype');
+    font-weight: 400;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeSmbldItlc.otf') format('opentype');
+    font-weight: 700;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Bold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Italic.otf') format('opentype');
+    font-weight: 400;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Bold Italic.otf') format('opentype');
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1750px;
+    height: 1334px;
+    overflow: hidden;
+    background: #e6dcc8;
+    font-family: 'ScalySans', Georgia, serif;
+    color: #241911;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1750px;
+    height: 1334px;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(250, 245, 234, 0.72) 0%, rgba(235, 224, 202, 0.55) 62%, rgba(196, 178, 146, 0.85) 100%),
+      #e6dcc8;
+  }
+
+  /* Subtle antique parchment texture */
+  .parchment-tex {
+    position: absolute;
+    inset: 0;
+    background: url('./assets/yellowed-parchment.jpg') center/cover no-repeat;
+    opacity: 0.28;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  /* Ornate outer border */
+  .outer-frame {
+    position: absolute;
+    inset: 24px;
+    border: 2.5px solid #7d6749;
+    pointer-events: none;
+  }
+  .inner-frame {
+    position: absolute;
+    inset: 32px;
+    border: 1px solid rgba(139, 115, 82, 0.55);
+    pointer-events: none;
+  }
+  .corner-sq {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 2.5px solid #7d6749;
+    background: rgba(236, 226, 206, 0.9);
+    pointer-events: none;
+  }
+  .corner-sq::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid #a28b67;
+  }
+  .c-tl { top: 24px; left: 24px; }
+  .c-tr { top: 24px; right: 24px; }
+  .c-bl { bottom: 24px; left: 24px; }
+  .c-br { bottom: 24px; right: 24px; }
+
+  /* Header */
+  .header {
+    position: absolute;
+    top: 46px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 5;
+  }
+  .header h1 {
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    color: #24140b;
+    line-height: 1.02;
+    text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7);
+  }
+  .title-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 7px auto 7px;
+    width: 680px;
+  }
+  .title-rule .line {
+    flex: 1;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, #9d8259 30%, #7d1b1f 100%);
+  }
+  .title-rule .line.r {
+    background: linear-gradient(90deg, #7d1b1f 0%, #9d8259 70%, transparent);
+  }
+  .title-rule .diamond {
+    width: 10px;
+    height: 10px;
+    background: #7d1b1f;
+    transform: rotate(45deg);
+    border: 1px solid #c9ad6a;
+  }
+  .subtitle {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    font-size: 20px;
+    color: #544232;
+    letter-spacing: 0.015em;
+  }
+
+  /* Track background zones */
+  .track-bg {
+    position: absolute;
+    top: 492px;
+    height: 572px;
+    border-radius: 10px;
+    background: rgba(168, 150, 118, 0.14);
+    border: 1px solid rgba(139, 117, 84, 0.26);
+    z-index: 1;
+  }
+  .track-left  { left: 120px; width: 668px; }
+  .track-right { left: 962px; width: 668px; }
+  .track-label {
+    position: absolute;
+    top: 11px;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #6b5b47;
+    text-transform: uppercase;
+  }
+  .track-left  .track-label { left: 26px; text-align: left; }
+  .track-right .track-label { right: 26px; text-align: right; }
+
+  /* SVG connector overlay */
+  svg.connectors {
+    position: absolute;
+    inset: 0;
+    width: 1750px;
+    height: 1334px;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Node cards */
+  .card {
+    position: absolute;
+    background: linear-gradient(180deg, #faf5e9 0%, #f4ecd9 100%);
+    border-radius: 9px;
+    border: 2.2px solid #593b1f;
+    box-shadow: 0 5px 14px rgba(36, 22, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    overflow: hidden;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 16px 6px;
+    color: #f8f1df;
+    font-family: 'ScalySans', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 14.5px;
+    text-transform: uppercase;
+  }
+  .card-hdr .hdr-right {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    opacity: 0.9;
+  }
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 20px 12px;
+    gap: 4px;
+  }
+  .card-title {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-size: 25px;
+    font-weight: 700;
+    color: #1e130b;
+    line-height: 1.15;
+  }
+  .card-line {
+    font-family: 'ScalySans', sans-serif;
+    font-size: 16.5px;
+    color: #2f2319;
+    line-height: 1.28;
+  }
+  .card-line.bold { font-weight: 700; color: #1f140c; }
+  .card-line.crimson { font-weight: 700; color: #7a171c; font-size: 17px; }
+  .card-sub {
+    font-family: 'ScalySans', sans-serif;
+    font-style: italic;
+    font-size: 15px;
+    color: #5c4b3a;
+    line-height: 1.25;
+  }
+
+  /* Theme variants */
+  .theme-umber { border-color: #52341a; }
+  .theme-umber .card-hdr { background: linear-gradient(90deg, #3e2511 0%, #54341a 100%); }
+
+  .theme-bronze { border-color: #6b481f; }
+  .theme-bronze .card-hdr { background: linear-gradient(90deg, #5d3d18 0%, #734c20 100%); }
+
+  .theme-forest { border-color: #20462e; }
+  .theme-forest .card-hdr { background: linear-gradient(90deg, #1a3d27 0%, #275337 100%); }
+
+  .theme-crimson {
+    border-color: #7c191e;
+    background: linear-gradient(180deg, #fcf5f2 0%, #f7ebe5 100%);
+  }
+  .theme-crimson .card-hdr { background: linear-gradient(90deg, #641116 0%, #801b21 100%); }
+
+  .theme-obsidian { border-color: #2a2724; }
+  .theme-obsidian .card-hdr { background: linear-gradient(90deg, #1d1b19 0%, #34302c 100%); }
+
+  .theme-sanctum {
+    border: 2.5px dashed #47336b;
+    background: linear-gradient(180deg, #f6f3fa 0%, #ece7f4 100%);
+  }
+  .theme-sanctum .card-hdr { background: linear-gradient(90deg, #2d1f49 0%, #422e66 100%); }
+  .opt-pill {
+    background: #d8a93e;
+    color: #1f1306;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.09em;
+  }
+
+  .theme-finale {
+    border: 3px solid #75151a;
+    background: linear-gradient(180deg, #fbf4ec 0%, #f4e6d7 100%);
+    box-shadow: 0 7px 20px rgba(58, 12, 15, 0.22), inset 0 0 0 1px rgba(201, 173, 106, 0.65);
+  }
+  .theme-finale .card-hdr {
+    background: linear-gradient(90deg, #5e0e13 0%, #7b171d 50%, #5e0e13 100%);
+    padding: 8px 20px;
+    font-size: 15.5px;
+  }
+  .theme-finale .card-title { font-size: 27px; color: #3d0d10; }
+  .theme-finale .card-line { font-size: 17px; color: #2b1d14; }
+
+  /* Floating route pills */
+  .pill {
+    position: absolute;
+    background: #fbf7ee;
+    border: 1.5px solid #8c7352;
+    border-radius: 6px;
+    padding: 4px 13px;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #352618;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(36, 22, 10, 0.12);
+    z-index: 6;
+    white-space: nowrap;
+  }
+  .pill.crimson-pill {
+    border-color: #8b2025;
+    color: #6b151a;
+    background: #fdf6f4;
+  }
+  .pill-sub {
+    display: block;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 13.5px;
+    color: #5b4938;
+    margin-top: 1px;
+  }
+
+  .side-route-box {
+    position: absolute;
+    width: 244px;
+    background: #faf5e8;
+    border: 1.5px solid #8a7353;
+    border-radius: 7px;
+    padding: 8px 12px;
+    text-align: center;
+    box-shadow: 0 3px 8px rgba(36, 22, 10, 0.11);
+    z-index: 6;
+  }
+  .side-route-box .sr-title {
+    font-family: 'ScalySans', sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #2f2012;
+  }
+  .side-route-box .sr-sub {
+    font-family: 'ScalySans', sans-serif;
+    font-style: italic;
+    font-size: 13.5px;
+    color: #5c4b3a;
+    margin-top: 2px;
+  }
+
+  .two-way-caption {
+    position: absolute;
+    top: 797px;
+    left: 788px;
+    width: 174px;
+    text-align: center;
+    font-family: 'ScalySans', sans-serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #7a1d22;
+    z-index: 6;
+  }
+
+  .direct-descent {
+    position: absolute;
+    left: 1126px;
+    top: 966px;
+    width: 340px;
+    background: #fdf6f4;
+    border: 1.8px solid #8a1f25;
+    border-radius: 8px;
+    padding: 9px 14px;
+    text-align: center;
+    box-shadow: 0 3px 8px rgba(64, 16, 18, 0.12);
+    z-index: 6;
+  }
+  .direct-descent .dd-title {
+    font-family: 'ScalySans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #6e1419;
+  }
+  .direct-descent .dd-sub {
+    font-family: 'ScalySans', sans-serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #593e36;
+    margin-top: 2px;
+  }
+
+  /* Legend bar */
+  .legend {
+    position: absolute;
+    left: 60px;
+    right: 60px;
+    bottom: 44px;
+    height: 44px;
+    border-top: 1.5px solid rgba(125, 103, 73, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 0;
+    z-index: 5;
+  }
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 14.5px;
+    color: #463626;
+  }
+  .leg-opt-swatch {
+    width: 28px;
+    height: 18px;
+    border: 2px dashed #47336b;
+    background: #ece7f4;
+    border-radius: 4px;
+  }
+  .legend-note {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    font-size: 15.5px;
+    color: #5a4836;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="parchment-tex"></div>
+  <div class="outer-frame"></div>
+  <div class="inner-frame"></div>
+  <div class="corner-sq c-tl"></div>
+  <div class="corner-sq c-tr"></div>
+  <div class="corner-sq c-bl"></div>
+  <div class="corner-sq c-br"></div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>CAMPAIGN NODE MAP</h1>
+    <div class="title-rule">
+      <div class="line"></div>
+      <div class="diamond"></div>
+      <div class="line r"></div>
+    </div>
+    <div class="subtitle">Dead Reckoning • Modular Lego-Set Guide — Sandbox Flow (Yartar – Neverwinter Wood – Xinlenal)</div>
+  </div>
+
+  <!-- TRACK BACKGROUNDS -->
+  <div class="track-bg track-left">
+    <div class="track-label">Arcane &amp; Mystery Track (Harpers / Thay)</div>
+  </div>
+  <div class="track-bg track-right">
+    <div class="track-label">Logistics &amp; Sabotage Track (Luskan / Zhentarim)</div>
+  </div>
+
+  <!-- SVG CONNECTORS -->
+  <svg class="connectors" viewBox="0 0 1750 1334" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-dark" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M1,1 L11,6 L1,11 L3.5,6 Z" fill="#4f3720"/>
+      </marker>
+      <marker id="arr-dashed" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M1,1 L11,6 L1,11 L3.5,6 Z" fill="#6b563c"/>
+      </marker>
+      <marker id="arr-red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M1,1 L11,6 L1,11 L3.5,6 Z" fill="#7c191e"/>
+      </marker>
+      <marker id="arr-red-start" viewBox="0 0 12 12" refX="2" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M11,1 L1,6 L11,11 L8.5,6 Z" fill="#7c191e"/>
+      </marker>
+    </defs>
+
+    <!-- Node 0 -> Node 1 (main center) -->
+    <line x1="875" y1="286" x2="875" y2="345" stroke="#4f3720" stroke-width="2.8" marker-end="url(#arr-dark)"/>
+
+    <!-- Node 0 -> Node 3 (left optional dashed curve) -->
+    <path d="M 520 220 C 210 220, 86 298, 86 465 L 86 588 L 142 588"
+          fill="none" stroke="#6b563c" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#arr-dashed)"/>
+
+    <!-- Node 0 -> Node 2 (right optional dashed curve) -->
+    <path d="M 1230 220 C 1540 220, 1664 298, 1664 465 L 1664 588 L 1608 588"
+          fill="none" stroke="#6b563c" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#arr-dashed)"/>
+
+    <!-- Node 1 -> Node 3 & Node 2 orthogonal split (routed clear of track labels) -->
+    <path d="M 730 460 L 730 478 L 636 478 L 636 522" fill="none" stroke="#4f3720" stroke-width="2.6" marker-end="url(#arr-dark)"/>
+    <path d="M 1020 460 L 1020 478 L 1114 478 L 1114 522" fill="none" stroke="#4f3720" stroke-width="2.6" marker-end="url(#arr-dark)"/>
+
+    <!-- Node 3 -> Node 4 -->
+    <line x1="454" y1="654" x2="454" y2="706" stroke="#4f3720" stroke-width="2.8" marker-end="url(#arr-dark)"/>
+
+    <!-- Node 2 -> Node 5 -->
+    <line x1="1296" y1="654" x2="1296" y2="706" stroke="#4f3720" stroke-width="2.8" marker-end="url(#arr-dark)"/>
+
+    <!-- Node 4 <-> Node 5 bidirectional crimson arrow -->
+    <line x1="774" y1="782" x2="976" y2="782" stroke="#7c191e" stroke-width="3.2"
+          marker-start="url(#arr-red-start)" marker-end="url(#arr-red)"/>
+
+    <!-- Node 4 -> Node 6 -->
+    <line x1="454" y1="862" x2="454" y2="922" stroke="#4f3720" stroke-width="2.8" marker-end="url(#arr-dark)"/>
+
+    <!-- Node 6 -> Node 7 -->
+    <line x1="454" y1="1056" x2="454" y2="1116" stroke="#7c191e" stroke-width="3.0" marker-end="url(#arr-red)"/>
+
+    <!-- Node 5 -> Node 7 (Direct Descent) -->
+    <line x1="1296" y1="862" x2="1296" y2="1116" stroke="#7c191e" stroke-width="3.0" marker-end="url(#arr-red)"/>
+
+    <!-- Alternate dashed cross-routes: Node 4 -> Node 7 (skip Node 6) & Node 5 -> Node 6 -->
+    <path d="M 706 862 C 745 940, 915 992, 946 1114"
+          fill="none" stroke="#6b563c" stroke-width="2.1" stroke-dasharray="6 5" marker-end="url(#arr-dashed)"/>
+    <path d="M 1070 862 C 1015 924, 865 955, 768 972"
+          fill="none" stroke="#6b563c" stroke-width="2.1" stroke-dasharray="6 5" marker-end="url(#arr-dashed)"/>
+  </svg>
+
+  <!-- NODE 0 -->
+  <div class="card theme-umber" style="left: 520px; top: 152px; width: 710px; height: 134px;">
+    <div class="card-hdr">
+      <span>NODE 0</span>
+      <span class="hdr-right">PROLOGUE • DAY 0 (YARTAR)</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">Vane Manor</div>
+      <div class="card-line">Funeral, Evening Whodunit, 3:00 AM Ghost Crisis &amp; Active Wreckage Search</div>
+      <div class="card-sub">Exits: Nestra's Writ (Handout 1F) • Ondrel's Watchtower • Denna's Trail</div>
+    </div>
+  </div>
+
+  <!-- OPTIONAL SIDE ROUTE CALLOUTS -->
+  <div class="side-route-box" style="left: 64px; top: 326px;">
+    <div class="sr-title">Direct Route (Optional)</div>
+    <div class="sr-sub">Ondrel Vey's Tower Coordinates</div>
+  </div>
+  <div class="side-route-box" style="right: 64px; top: 326px;">
+    <div class="sr-title">Direct Route (Optional)</div>
+    <div class="sr-sub">Denna's Trail / Luskan Harbor</div>
+  </div>
+
+  <!-- MAIN ROAD PILL -->
+  <div class="pill" style="left: 50%; top: 299px; transform: translateX(-50%);">Main Road (Yartar)</div>
+
+  <!-- NODE 1 -->
+  <div class="card theme-umber" style="left: 568px; top: 348px; width: 614px; height: 112px;">
+    <div class="card-hdr">
+      <span>NODE 1</span>
+      <span class="hdr-right">TRIBOAR / MAIN ROAD</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">The Frontier Settlement</div>
+      <div class="card-line">Anomaly acceleration check + Inner Ring everyday necromancy tone</div>
+    </div>
+  </div>
+
+  <!-- NODE 3 (LEFT) -->
+  <div class="card theme-forest" style="left: 146px; top: 526px; width: 616px; height: 128px;">
+    <div class="card-hdr">
+      <span>NODE 3</span>
+      <span class="hdr-right">FOREST EDGE • SILVERLEAF</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">Harper Watchtower</div>
+      <div class="card-line">Shadowfell Rift • Rescuing Lyra Vance + Hidden Aqueduct</div>
+      <div class="card-sub">Safe Short Rest pocket (once the rift closes)</div>
+    </div>
+  </div>
+
+  <!-- NODE 2 (RIGHT) -->
+  <div class="card theme-bronze" style="left: 988px; top: 526px; width: 616px; height: 128px;">
+    <div class="card-hdr">
+      <span>NODE 2</span>
+      <span class="hdr-right">NORTHEYE MINING</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">Luskan Logistics Line</div>
+      <div class="card-line">Lead / cold iron convoy (17–20 Eleint) or Luskan warehouse</div>
+      <div class="card-sub">Caravan Master Varek • Shadow Weave Memory Censor</div>
+    </div>
+  </div>
+
+  <!-- ROUTE PILLS BETWEEN ROW 3 & ROW 4 -->
+  <div class="pill" style="left: 454px; top: 666px; transform: translateX(-50%);">Hidden Aqueduct</div>
+  <div class="pill" style="left: 1296px; top: 666px; transform: translateX(-50%);">Shipment / Infiltration Route</div>
+
+  <!-- NODE 4 (LEFT) -->
+  <div class="card theme-crimson" style="left: 146px; top: 710px; width: 616px; height: 152px;">
+    <div class="card-hdr">
+      <span>NODE 4</span>
+      <span class="hdr-right">XINLENAL EASTERN WING</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">The Thayan Barricade</div>
+      <div class="card-line crimson">The Major Twist + Chief Researcher Malakor Vex</div>
+      <div class="card-line">(Thayan Animation Seal + Sanctum Clue + Banqueting Horror)</div>
+      <div class="card-sub">Safe Short Rest pocket • Wild Necromancy active</div>
+    </div>
+  </div>
+
+  <!-- TWO-WAY LINK PILL -->
+  <div class="pill crimson-pill" style="left: 875px; top: 742px; transform: translateX(-50%);">Aqueduct / Roof</div>
+  <div class="two-way-caption">Two-way crossing</div>
+
+  <!-- NODE 5 (RIGHT) -->
+  <div class="card theme-obsidian" style="left: 988px; top: 710px; width: 616px; height: 152px;">
+    <div class="card-hdr">
+      <span>NODE 5</span>
+      <span class="hdr-right">XINLENAL CENTRAL SITE</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">Xinlenal Main Excavation Site</div>
+      <div class="card-line bold">Lightning-Rod Sabotage + Marshal Ysolde Drenn</div>
+      <div class="card-line">(Dead Three's Ciphered Order • Lead &amp; Cold Iron Shielding Towers)</div>
+      <div class="card-sub">If shielding fails, the camp pantry animates &amp; Wild Necromancy erupts</div>
+    </div>
+  </div>
+
+  <!-- SANCTUM CLUE PILL -->
+  <div class="pill" style="left: 454px; top: 876px; transform: translateX(-50%);">Sanctum Clue / Detect Portal</div>
+
+  <!-- NODE 6 (OPTIONAL) -->
+  <div class="card theme-sanctum" style="left: 146px; top: 926px; width: 616px; height: 130px;">
+    <div class="card-hdr">
+      <span>NODE 6</span>
+      <span class="opt-pill">OPTIONAL</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">Xantorath's Sanctum</div>
+      <div class="card-line">Karsus's Wreckage + Jergal's Secret + Awakening Xantorath</div>
+      <div class="card-sub">Frozen Temporal Pocket: Safe Short Rest before the Finale &amp; Hidden Balcony Stairs</div>
+    </div>
+  </div>
+
+  <!-- AMBUSH PILL -->
+  <div class="pill crimson-pill" style="left: 454px; top: 1072px; transform: translateX(-50%);">Ambush via Hidden Balcony Stairs</div>
+
+  <!-- DIRECT DESCENT CALLOUT (RIGHT) -->
+  <div class="direct-descent">
+    <div class="dd-title">Direct Descent (Skipping Node 6)</div>
+    <div class="dd-sub">Altar inscription + broken rear lock</div>
+  </div>
+
+  <!-- NODE 7 • FINALE -->
+  <div class="card theme-finale" style="left: 280px; top: 1122px; width: 1190px; height: 112px;">
+    <div class="card-hdr">
+      <span>NODE 7 • FINALE</span>
+      <span class="hdr-right">THREE CHOSEN • JERGAL • SHAR'S SIPHON</span>
+    </div>
+    <div class="card-body" style="padding: 8px 24px 10px;">
+      <div class="card-title">The Ritual Altar — Cosmic Musical Chairs &amp; Multiple Endings</div>
+      <div class="card-line">Lord Vaelor, Sera the Crimson Shadow &amp; Morvath the Bone-Preacher • One-Seat Altar • Breaking the Conduits Is Forbidden!</div>
+    </div>
+  </div>
+
+  <!-- LEGEND BAR -->
+  <div class="legend">
+    <div class="legend-items">
+      <div class="leg-item">
+        <svg width="46" height="16" viewBox="0 0 46 16">
+          <line x1="2" y1="8" x2="36" y2="8" stroke="#4f3720" stroke-width="2.6"/>
+          <path d="M33,3 L44,8 L33,13 L35.5,8 Z" fill="#4f3720"/>
+        </svg>
+        <span>Main / Natural Path</span>
+      </div>
+      <div class="leg-item">
+        <svg width="46" height="16" viewBox="0 0 46 16">
+          <line x1="2" y1="8" x2="36" y2="8" stroke="#6b563c" stroke-width="2.2" stroke-dasharray="5 4"/>
+          <path d="M33,3 L44,8 L33,13 L35.5,8 Z" fill="#6b563c"/>
+        </svg>
+        <span>Alternate / Direct Route</span>
+      </div>
+      <div class="leg-item">
+        <svg width="50" height="16" viewBox="0 0 50 16">
+          <line x1="10" y1="8" x2="40" y2="8" stroke="#7c191e" stroke-width="2.8"/>
+          <path d="M13,3 L2,8 L13,13 L10.5,8 Z" fill="#7c191e"/>
+          <path d="M37,3 L48,8 L37,13 L39.5,8 Z" fill="#7c191e"/>
+        </svg>
+        <span>Two-Way Sector Link</span>
+      </div>
+      <div class="leg-item">
+        <div class="leg-opt-swatch"></div>
+        <span>Optional Node</span>
+      </div>
+    </div>
+    <div class="legend-note">Note: Players do not have to visit every node; each node opens multiple doors.</div>
+  </div>
+</div>
+</body>
+</html>
