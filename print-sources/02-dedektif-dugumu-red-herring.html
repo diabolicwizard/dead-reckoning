@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Dead Reckoning — The Detective Node (300 DPI Print Source)</title>
+<style>
+  @font-face {
+    font-family: 'MrEaves';
+    src: url('./fonts/Mr Eaves Small Caps.otf') format('opentype');
+    font-weight: 400 900;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeRegular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeBold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeItalic.otf') format('opentype');
+    font-weight: 400;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'Bookinsanity';
+    src: url('./fonts/BookinsanityRemakeSmbldItlc.otf') format('opentype');
+    font-weight: 700;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Bold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Italic.otf') format('opentype');
+    font-weight: 400;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: 'ScalySans';
+    src: url('./fonts/Scaly Sans Bold Italic.otf') format('opentype');
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1750px;
+    height: 1190px;
+    overflow: hidden;
+    background: #e6dcc8;
+    font-family: 'ScalySans', Georgia, serif;
+    color: #241911;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1750px;
+    height: 1190px;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(250, 245, 234, 0.72) 0%, rgba(235, 224, 202, 0.55) 62%, rgba(196, 178, 146, 0.85) 100%),
+      #e6dcc8;
+  }
+
+  .parchment-tex {
+    position: absolute;
+    inset: 0;
+    background: url('./assets/yellowed-parchment.jpg') center/cover no-repeat;
+    opacity: 0.28;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .outer-frame {
+    position: absolute;
+    inset: 24px;
+    border: 2.5px solid #7d6749;
+    pointer-events: none;
+  }
+  .inner-frame {
+    position: absolute;
+    inset: 32px;
+    border: 1px solid rgba(139, 115, 82, 0.55);
+    pointer-events: none;
+  }
+  .corner-sq {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 2.5px solid #7d6749;
+    background: rgba(236, 226, 206, 0.9);
+    pointer-events: none;
+  }
+  .corner-sq::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid #a28b67;
+  }
+  .c-tl { top: 24px; left: 24px; }
+  .c-tr { top: 24px; right: 24px; }
+  .c-bl { bottom: 24px; left: 24px; }
+  .c-br { bottom: 24px; right: 24px; }
+
+  /* Header */
+  .header {
+    position: absolute;
+    top: 48px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 5;
+  }
+  .header h1 {
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 58px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #24140b;
+    line-height: 1.02;
+    text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7);
+  }
+  .title-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 7px auto 8px;
+    width: 620px;
+  }
+  .title-rule .line {
+    flex: 1;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, #9d8259 30%, #7d1b1f 100%);
+  }
+  .title-rule .line.r {
+    background: linear-gradient(90deg, #7d1b1f 0%, #9d8259 70%, transparent);
+  }
+  .title-rule .diamond {
+    width: 10px;
+    height: 10px;
+    background: #7d1b1f;
+    transform: rotate(45deg);
+    border: 1px solid #c9ad6a;
+  }
+  .subtitle {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    font-size: 21px;
+    color: #544232;
+  }
+
+  svg.connectors {
+    position: absolute;
+    inset: 0;
+    width: 1750px;
+    height: 1190px;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .card {
+    position: absolute;
+    background: linear-gradient(180deg, #faf5e9 0%, #f4ecd9 100%);
+    border-radius: 10px;
+    border: 2.5px solid #593b1f;
+    box-shadow: 0 6px 16px rgba(36, 22, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    overflow: hidden;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 20px 8px;
+    color: #f8f1df;
+    font-family: 'ScalySans', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    font-size: 16px;
+    text-transform: uppercase;
+  }
+  .hdr-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hdr-right {
+    font-size: 14px;
+    letter-spacing: 0.09em;
+    opacity: 0.9;
+  }
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px 28px 18px;
+  }
+
+  .clue-main {
+    font-family: 'ScalySans', sans-serif;
+    font-size: 20px;
+    line-height: 1.42;
+    color: #261b12;
+  }
+  .clue-main strong { color: #191009; }
+  .clue-main .arcane { font-weight: 700; color: #4c2378; }
+  .clue-rule {
+    width: 82%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(139, 115, 82, 0.55) 20%, rgba(139, 115, 82, 0.55) 80%, transparent);
+    margin: 14px 0 12px;
+  }
+  .clue-sub {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    font-size: 17.5px;
+    line-height: 1.42;
+    color: #544232;
+  }
+
+  .theme-umber { border-color: #52341a; }
+  .theme-umber .card-hdr { background: linear-gradient(90deg, #3e2511 0%, #56361b 100%); }
+
+  .theme-arcane {
+    border-color: #3f2b63;
+    background: linear-gradient(180deg, #f8f5fc 0%, #f0eaf7 100%);
+  }
+  .theme-arcane .card-hdr { background: linear-gradient(90deg, #2d1e4a 0%, #442f6b 100%); }
+
+  /* Center Red Herring Box */
+  .red-herring-wrap {
+    position: absolute;
+    left: 196px;
+    top: 484px;
+    width: 1358px;
+    height: 236px;
+    z-index: 4;
+  }
+  .red-herring-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    border: 3px solid #7d191e;
+    background: linear-gradient(180deg, #fcf4f1 0%, #f7e8e2 100%);
+    box-shadow: 0 8px 20px rgba(76, 16, 19, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .rh-hdr {
+    background: linear-gradient(90deg, #631116 0%, #801a20 50%, #631116 100%);
+    color: #fbf3e4;
+    text-align: center;
+    padding: 9px 24px 8px;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+  .rh-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 36px 18px;
+    text-align: center;
+  }
+  .rh-quote {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 31px;
+    color: #361012;
+    line-height: 1.15;
+  }
+  .rh-subquote {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    font-size: 21px;
+    color: #5b382e;
+    margin-top: 2px;
+  }
+  .rh-pills {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    margin-top: 12px;
+  }
+  .rh-pill {
+    flex: 1;
+    background: #fcf8ef;
+    border: 1.5px solid #b58d7a;
+    border-radius: 7px;
+    padding: 9px 14px;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #3c241b;
+    box-shadow: 0 2px 5px rgba(56, 20, 18, 0.08);
+  }
+
+  /* Tilted Red Herring Stamp */
+  .rh-stamp {
+    position: absolute;
+    top: 24px;
+    right: -12px;
+    transform: rotate(6.5deg);
+    background: #fdf6ef;
+    border: 2.2px dashed #8a1d23;
+    border-radius: 7px;
+    padding: 8px 20px;
+    text-align: center;
+    box-shadow: 0 6px 14px rgba(50, 12, 14, 0.25);
+    z-index: 8;
+  }
+  .rh-stamp .st-top {
+    font-family: 'ScalySans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #7c161b;
+  }
+  .rh-stamp .st-bot {
+    font-family: 'ScalySans', sans-serif;
+    font-style: italic;
+    font-size: 14px;
+    font-weight: 700;
+    color: #5c2724;
+    margin-top: 2px;
+  }
+
+  /* Middle Connector Pill */
+  .mid-pill {
+    position: absolute;
+    left: 50%;
+    top: 726px;
+    transform: translateX(-50%);
+    background: #fdf6f4;
+    border: 1.6px solid #8c2328;
+    border-radius: 7px;
+    padding: 5px 20px;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #6b151a;
+    box-shadow: 0 2px 6px rgba(48, 15, 16, 0.12);
+    z-index: 6;
+  }
+
+  /* Field Routes Card */
+  .routes-card {
+    left: 266px;
+    top: 782px;
+    width: 1218px;
+    height: 174px;
+    border-color: #20462e;
+  }
+  .routes-card .card-hdr {
+    background: linear-gradient(90deg, #193a25 0%, #265136 50%, #193a25 100%);
+    justify-content: center;
+  }
+  .routes-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    align-items: center;
+    padding: 14px 28px;
+  }
+  .routes-divider {
+    width: 1px;
+    height: 76%;
+    border-left: 2px dashed rgba(125, 103, 73, 0.45);
+  }
+  .route-col {
+    text-align: center;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .route-head {
+    font-family: 'ScalySans', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: #1f2e22;
+  }
+  .route-desc {
+    font-family: 'ScalySans', sans-serif;
+    font-size: 17.5px;
+    color: #2f241a;
+  }
+  .route-meta {
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    font-size: 17px;
+    color: #5b4938;
+  }
+
+  /* Target Banner */
+  .target-banner {
+    position: absolute;
+    left: 330px;
+    top: 1014px;
+    width: 1090px;
+    height: 92px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #2b140d 0%, #441c13 50%, #2b140d 100%);
+    border: 2.5px solid #b5955a;
+    box-shadow: 0 7px 18px rgba(34, 14, 8, 0.3), inset 0 0 0 3px rgba(43, 20, 13, 0.85), inset 0 0 0 4.5px rgba(201, 173, 106, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 44px;
+    z-index: 5;
+  }
+  .banner-diamond {
+    width: 16px;
+    height: 16px;
+    background: #d4b06a;
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px rgba(212, 176, 106, 0.4);
+  }
+  .banner-text {
+    text-align: center;
+  }
+  .banner-kicker {
+    font-family: 'ScalySans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: #d6b676;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .banner-title {
+    font-family: 'MrEaves', Georgia, serif;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #fdf7eb;
+    line-height: 1.05;
+  }
+
+  /* Footer note */
+  .footer-note {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 44px;
+    text-align: center;
+    font-family: 'Bookinsanity', Georgia, serif;
+    font-style: italic;
+    font-size: 16.5px;
+    color: #544232;
+    z-index: 5;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="parchment-tex"></div>
+  <div class="outer-frame"></div>
+  <div class="inner-frame"></div>
+  <div class="corner-sq c-tl"></div>
+  <div class="corner-sq c-tr"></div>
+  <div class="corner-sq c-bl"></div>
+  <div class="corner-sq c-br"></div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>THE DETECTIVE NODE</h1>
+    <div class="title-rule">
+      <div class="line"></div>
+      <div class="diamond"></div>
+      <div class="line r"></div>
+    </div>
+    <div class="subtitle">Node 0 Wreckage Search • The "Red Herring" Deduction Chain Built by the Players</div>
+  </div>
+
+  <!-- SVG CONNECTORS -->
+  <svg class="connectors" viewBox="0 0 1750 1190" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-dark" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M1,1 L11,6 L1,11 L3.5,6 Z" fill="#4f3720"/>
+      </marker>
+      <marker id="arr-red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+        <path d="M1,1 L11,6 L1,11 L3.5,6 Z" fill="#801a20"/>
+      </marker>
+    </defs>
+
+    <!-- Converging bracket from top two clue cards -->
+    <path d="M 480 396 L 480 436 L 1270 436 L 1270 396" fill="none" stroke="#593d22" stroke-width="3"/>
+    <circle cx="875" cy="436" r="7.5" fill="#9c7c3e" stroke="#472d16" stroke-width="2.2"/>
+    <line x1="875" y1="444" x2="875" y2="479" stroke="#593d22" stroke-width="3.2" marker-end="url(#arr-dark)"/>
+
+    <!-- Center Red Herring -> Field Routes -->
+    <line x1="875" y1="720" x2="875" y2="773" stroke="#801a20" stroke-width="3.2" marker-end="url(#arr-red)"/>
+
+    <!-- Field Routes -> Expedition Target -->
+    <line x1="875" y1="954" x2="875" y2="1008" stroke="#801a20" stroke-width="3.6" marker-end="url(#arr-red)"/>
+  </svg>
+
+  <!-- TOP LEFT CLUE CARD -->
+  <div class="card theme-umber" style="left: 106px; top: 182px; width: 748px; height: 214px;">
+    <div class="card-hdr">
+      <div class="hdr-left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e4c686" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="2"/>
+          <line x1="8" y1="8" x2="16" y2="8"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+          <line x1="8" y1="16" x2="13" y2="16"/>
+        </svg>
+        <span>VANE'S NOTES &amp; MAP</span>
+      </div>
+      <span class="hdr-right">HANDOUTS 1A &amp; 1B</span>
+    </div>
+    <div class="card-body">
+      <div class="clue-main">
+        <strong>Thay is excavating in Xinlenal;</strong><br />
+        The Outer Ring reached Yartar (150 miles) in 7 days.
+      </div>
+      <div class="clue-rule"></div>
+      <div class="clue-sub">
+        Triboar (110 mi) on 7 Eleint → Yartar (150 mi) at 3:00 AM on 14 Eleint<br />
+        Smoldering scorch mark over Xinlenal on the wall map
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP RIGHT CLUE CARD -->
+  <div class="card theme-arcane" style="left: 896px; top: 182px; width: 748px; height: 214px;">
+    <div class="card-hdr">
+      <div class="hdr-left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#d9c6f7">
+          <path d="M12 2 L14.6 9.4 L22 12 L14.6 14.6 L12 22 L9.4 14.6 L2 12 L9.4 9.4 Z"/>
+        </svg>
+        <span>PERRIN'S WRECKAGE DIAGNOSIS</span>
+      </div>
+      <span class="hdr-right">3:30 AM LIBRARY</span>
+    </div>
+    <div class="card-body">
+      <div class="clue-main">
+        <strong>A dead Mythallar cannot be awakened through the normal Weave;</strong><br />
+        <span class="arcane">there is Shadow Weave in the wreckage!</span>
+      </div>
+      <div class="clue-rule"></div>
+      <div class="clue-sub">
+        "We thought it perished in the Second Sundering... That isn't Mystra's Weave!"<br />
+        Halric Venn proves live spell failure in the crypt ("The line is busy")
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER RED HERRING BOX -->
+  <div class="red-herring-wrap">
+    <div class="red-herring-card">
+      <div class="rh-hdr">VANE'S DEDUCTION + SABLE'S BLACK MIST + BRAM'S SHAR MEMORY</div>
+      <div class="rh-body">
+        <div>
+          <div class="rh-quote">"Thay can't do this alone — SHAR stands behind them!"</div>
+          <div class="rh-subquote">"Lord Vane burned his entire fortune for months trying to prove it!"</div>
+        </div>
+        <div class="rh-pills">
+          <div class="rh-pill">Ash-Turned Book: Hymns of Shar</div>
+          <div class="rh-pill">Sable's Memory Censor: Pitch-Black Mist</div>
+          <div class="rh-pill">Bram's Memory: Old Shar Cell</div>
+        </div>
+      </div>
+    </div>
+    <div class="rh-stamp">
+      <div class="st-top">RED HERRING</div>
+      <div class="st-bot">DM Note: Collapses in Node 4</div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR PILL -->
+  <div class="mid-pill">Converges with Field Leads</div>
+
+  <!-- FIELD ROUTES CARD -->
+  <div class="card routes-card">
+    <div class="card-hdr">ONDREL VEY &amp; DENNA FARROW LEADS (FIELD ROUTES)</div>
+    <div class="routes-grid">
+      <div class="route-col">
+        <div class="route-head">Denna Farrow &amp; Handout 1E → Node 2</div>
+        <div class="route-desc">Lead / cold iron shipments out of Luskan</div>
+        <div class="route-meta">(Northeye Mining • 17 Eleint convoy)</div>
+      </div>
+      <div class="routes-divider"></div>
+      <div class="route-col">
+        <div class="route-head">Ondrel Vey (Harpers) → Node 3</div>
+        <div class="route-desc">Harper watchtower silent for 3 days</div>
+        <div class="route-meta">(Silverleaf Tower • Neverwinter Wood border)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPEDITION TARGET BANNER -->
+  <div class="target-banner">
+    <div class="banner-diamond"></div>
+    <div class="banner-text">
+      <div class="banner-kicker">Expedition Target</div>
+      <div class="banner-title">TARGET: NEVERWINTER WOOD / XINLENAL</div>
+    </div>
+    <div class="banner-diamond"></div>
+  </div>
+
+  <!-- FOOTER NOTE -->
+  <div class="footer-note">
+    Session 1 Closing Conclusion: Armed with Nestra Ruthiol's Writ of Inquiry (Handout 1F), the party chooses its route under this illusion and sets out.
+  </div>
+</div>
+</body>
+</html>
